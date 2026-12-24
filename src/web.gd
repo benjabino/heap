@@ -29,8 +29,8 @@ func _gui_input(e):
 	if e is InputEventMouseButton and e.pressed and e.button_index == 1:
 		for k in DB.U:
 			if open(k) and e.position.distance_to(at(k)) < 31.0:
-				if sel == k and buy(k): return
-				sel = k; pop[k] = maxf(pop.get(k, 0.0), 0.5); g.sfx.play("squelch", -10, 1.4); return
+				sel = k # a tap on an icon only shows what it does. the button below is the one way to buy
+				pop[k] = maxf(pop.get(k, 0.0), 0.5); g.sfx.play("squelch", -10, 1.4); return
 		if rb().has_point(e.position):
 			hold = 0.0; gap = 0.45
 			if not buy(sel): g.sfx.play("thud", -8)
