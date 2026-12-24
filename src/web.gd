@@ -1,7 +1,7 @@
 class_name Web extends Control
 # The upgrade screen: your real body in the middle, with every mutation hanging off it by a sinew.
 signal bought(k); signal hunt
-var g; var sel := "arms"; var t := 0.0; var pop := {}; var seen: Array = []; var anton: Font; var body: Font; var bold: Font; var note := ""; var hot := 0.0; var pv := 0; var shown := 0.0; var tk := 0
+var g; var sel := "arms"; var t := 0.0; var pop := {}; var seen: Array = []; var anton: Font; var body: Font; var bold: Font; var note := ""; var hot := 0.0; var pv := 0; var hold := -1.0; var gap := 0.4; var shown := 0.0; var tk := 0
 const CY := 262.0
 func _init(game, f1, f2, f3): g = game; anton = f1; body = f2; bold = f3; set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP
 func lv(k) -> int: return g.save.lv.get(k, 0)
@@ -19,17 +19,20 @@ func show_up(n: String):
 func buy(k) -> bool:
 	if not open(k) or lv(k) >= DB.U[k].max or g.save.kg < cost(k): return false
 	g.save.kg -= cost(k); g.save.lv[k] = lv(k) + 1; pop[k] = 1.0; hot = 1.0; bought.emit(k)
+	if lv(k) >= DB.U[k].max: note = DB.U[k].n + " is perfect"; g.flash = 0.8; g.onlens(7); g.sfx.play("frenzy", 4, 0.8); g.buzz(200)
 	for j in DB.U: if open(j) and not seen.has(j): seen.append(j); pop[j] = 1.7
 	shown = g.save.kg; return true
 func rb() -> Rect2: return Rect2(18, size.y - 150, size.x - 36, 54)
 func rh() -> Rect2: return Rect2(18, size.y - 86, size.x - 36, 62)
 func _gui_input(e):
+	if e is InputEventMouseButton and not e.pressed: hold = -1.0
 	if e is InputEventMouseButton and e.pressed and e.button_index == 1:
 		for k in DB.U:
 			if open(k) and e.position.distance_to(at(k)) < 31.0:
 				if sel == k and buy(k): return
 				sel = k; pop[k] = maxf(pop.get(k, 0.0), 0.5); g.sfx.play("squelch", -10, 1.4); return
 		if rb().has_point(e.position):
+			hold = 0.0; gap = 0.45
 			if not buy(sel): g.sfx.play("thud", -8)
 		elif rh().has_point(e.position):
 			var out = int(g.save.get("out", 0)); var fx = (e.position.x - 18) / (size.x - 36)
@@ -42,6 +45,7 @@ func _gui_input(e):
 func _process(dt):
 	if not visible: return
 	t += dt
+	if hold >= 0: hold += dt; if hold > gap: hold = 0.0; gap = maxf(0.12, gap * 0.82); if not buy(sel): hold = -1.0
 	if g.kg > 0 and t > 0.35 and shown < g.save.kg and t < 2.0: # what you ate lands on the pile, thump by thump
 		shown = minf(g.save.kg, shown + g.kg * dt / 1.1); var n = int(t * 11.0); if n > tk: tk = n; g.sfx.play("tick", -2, 0.8 + 0.35 * (t - 0.35)); g.buzz(8)
 		if shown >= g.save.kg: hot = 1.0; g.sfx.play("mash", 2, 0.7); g.buzz(40); g.wob = 1.8; for k in DB.U: if open(k) and lv(k) < DB.U[k].max and g.save.kg >= cost(k): pop[k] = maxf(pop.get(k, 0.0), 0.9)

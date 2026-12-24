@@ -16,7 +16,7 @@ const U = {
 	"again": {"n": "Second stomach", "max": 5, "c": 30000, "g": 2.4, "at": ["heart", 1], "p": [350, 436], "d": ["Eating only makes you fatter", "Eating %d people buys another second. Each one costs more than the last"]},
 	"burst": {"n": "Last breath", "max": 4, "c": 45000, "g": 2.7, "at": ["heart", 2], "p": [354, 330], "d": ["You burst and it is over", "Lumps of you fly off and burst again, %d times"]},
 	"bile": {"n": "Bile sac", "max": 6, "c": 2600, "g": 1.95, "at": ["arms", 1], "p": [284, 92], "d": ["You can vomit now and then", "Bile fills %d%% faster and reaches further"]},
-	"splash": {"n": "Contagion", "max": 5, "c": 9000, "g": 2.5, "at": ["bile", 1], "p": [352, 48], "d": ["Only people you hit swell up and pop", "Their guts splash others, who swell and pop too, %d times over"]},
+	"splash": {"n": "Contagion", "max": 5, "c": 9000, "g": 2.5, "at": ["bile", 1], "p": [352, 48], "d": ["Guts leap through 3 people in a row", "Guts leap through %d people in a row, and start to split"]},
 	"shard": {"n": "Shrapnel", "max": 3, "c": 38000, "g": 3.4, "at": ["splash", 2], "p": [354, 140], "d": ["They pop into meat", "Each pop fires %d bones that skewer people"]},
 	"pool": {"n": "Acid", "max": 3, "c": 18000, "g": 3.1, "at": ["bile", 2], "p": [348, 234], "d": ["Vomit dries", "Vomit stays for %d seconds and melts people down to the bone"]},
 	"scream": {"n": "Howl", "max": 3, "c": 30000, "g": 3.3, "at": ["bile", 3], "p": [276, 178], "d": ["You gurgle", "Vomiting comes with a howl that freezes people in terror", "The howl bursts some of their heads", "The howl bursts most of their heads"]},
@@ -40,7 +40,7 @@ static func text(k: String, l: int) -> String:
 		"again": v = every(l)
 		"burst": v = 5 + 5 * l
 		"bile": v = 30 * l
-		"splash": v = l
+		"splash": v = 3 + 3 * l
 		"shard": v = 3 + 2 * l
 		"pool": v = 3 + 3 * l
 	return (s % v) if s.contains("%d") else s.replace("%%", "%")
@@ -53,7 +53,8 @@ static func fmt(v: float) -> String:
 	if v < 1000.0: return "%d kg" % int(v)
 	if v < 1e6: return ("%.1f tonnes" if v < 1e5 else "%.0f tonnes") % (v / 1000.0)
 	if v < 1e9: return ("%.1f kilotonnes" if v < 1e8 else "%.0f kilotonnes") % (v / 1e6)
-	return "%.1f megatonnes" % (v / 1e9)
+	if v < 1e12: return ("%.1f megatonnes" if v < 1e11 else "%.0f megatonnes") % (v / 1e9)
+	return "%.1f gigatonnes" % (v / 1e12)
 static var E := 2.5
 static func price(k: String, l: int) -> float: # the curve that paces the whole game
-	var v = 700.0 * pow(U[k].c * pow(U[k].g, l) / 700.0, E); var q = pow(10.0, floor(log(v) / log(10.0)) - 1.0); return round(v / q) * q
+	var r = U[k].c * pow(U[k].g, l) / 700.0; var v = 700.0 * pow(r, E) * pow(maxf(1.0, r / 12.0), 0.95); var q = pow(10.0, floor(log(v) / log(10.0)) - 1.0); return round(v / q) * q

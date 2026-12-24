@@ -20,5 +20,5 @@ func play(k: String, vol := 0.0, pitch := 1.0):
 	if t - last.get(k, -9.0) < GAP.get(k, 0.0): return
 	last[k] = t; i = (i + 1) % pool.size(); var p = pool[i]; p.stream = bank[k].pick_random(); var m = SOFT.get(k, [1.0, 0.0]); p.volume_db = vol + m[1]; p.pitch_scale = pitch * m[0] * randf_range(0.94, 1.06); p.bus = "Gore"; p.play()
 func mood(dt: float, panic: float, muffled: bool):
-	heat = lerpf(heat, panic, 1.0 - exp(-2.5 * dt)); a.volume_db = linear_to_db([0.30, 0.42, 0.62, 0.5, 0.42][place]); b.volume_db = linear_to_db(maxf(0.0008, heat * 0.55)); lpf.cutoff_hz = lerpf(lpf.cutoff_hz, 420.0 if muffled else lerpf([380.0, 900.0, 18000.0, 4200.0, 2400.0][place], 18000.0, heat), 1.0 - exp(-4.0 * dt))
-	var pit = [0.80, 0.90, 1.0, 1.05, 0.96][place] * (1.0 - 0.03 * sick) * (1.0 + 0.09 * mad); a.pitch_scale = pit; b.pitch_scale = pit # the further gone you are, the more the music sags
+	heat = lerpf(heat, panic, 1.0 - exp(-2.5 * dt)); a.volume_db = linear_to_db([0.30, 0.42, 0.62, 0.5, 0.42, 0.55][mini(place, 5)]); b.volume_db = linear_to_db(maxf(0.0008, heat * 0.55)); lpf.cutoff_hz = lerpf(lpf.cutoff_hz, 420.0 if muffled else lerpf([380.0, 900.0, 18000.0, 4200.0, 2400.0, 1200.0][mini(place, 5)], 18000.0, heat), 1.0 - exp(-4.0 * dt))
+	var pit = [0.80, 0.90, 1.0, 1.05, 0.96, 0.82][mini(place, 5)] * (1.0 - 0.03 * sick) * (1.0 + 0.09 * mad); a.pitch_scale = pit; b.pitch_scale = pit # the further gone you are, the more the music sags

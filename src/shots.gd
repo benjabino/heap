@@ -20,7 +20,7 @@ func go(a):
 		while not g.fin and m < 60 * 50:
 			if m % 6 == 0: drive()
 			var u = Time.get_ticks_usec(); g.sim(1 / 60.0); var v = Time.get_ticks_usec(); if g.mode == "run": g.draw_world(1 / 60.0)
-			var w = Time.get_ticks_usec(); sum += v - u; dw += w - v; worst = maxi(worst, w - u); m += 1; if m % 600 == 0: print("t=%d kills=%d ps=%d gibs=%d drops=%d R=%.1f" % [m / 60, g.kills, g.ps.size(), g.gibs.size(), g.dn, g.R]); g.blood.q.clear()
+			var w = Time.get_ticks_usec(); sum += v - u; dw += w - v; worst = maxi(worst, w - u); m += 1; if m % 600 == 0: print("t=%d kills=%d ps=%d gibs=%d drops=%d R=%.1f S=%.1f tall=%dm props=%d" % [m / 60, g.kills, g.ps.size(), g.gibs.size(), g.dn, g.R, g.S, g.size_m(), g.pl.props.size()]); g.blood.q.clear()
 			g.blood.q.clear()
 		print("sim avg %.2f ms, draw avg %.2f ms, worst %.2f ms" % [sum / 1000.0 / m, dw / 1000.0 / m, worst / 1000.0]); quit(); return
 	if a[0] == "bot":

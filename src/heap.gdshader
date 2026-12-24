@@ -1,12 +1,12 @@
 shader_type spatial;
 vec4 lin(vec4 c) { return vec4(pow(c.rgb, vec3(2.2)), c.a); } // colour maps are decoded here so every GPU agrees
 uniform sampler2D flesh : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D fleshn : filter_linear_mipmap, repeat_enable; uniform sampler2D fleshh : filter_linear_mipmap, repeat_enable;
-uniform float R = 0.5; uniform float wob = 0.0; uniform float tm = 0.0; uniform mat3 q; uniform vec3 vel; uniform vec4 bump[14]; uniform float gorge = 0.0;
+uniform float R = 0.5; uniform float wob = 0.0; uniform float tm = 0.0; uniform mat3 q; uniform vec3 vel; uniform vec4 bump[14]; uniform float gorge = 0.0; uniform float coat = 0.0;
 varying vec3 vd; varying vec3 no; varying float bl;
 float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 vec3 surf(vec3 d) {
-	vec3 k = q * d; float f = 1.0 + 0.24 * (n3(k * 2.1 + tm * 0.22) - 0.5) + 0.13 * (n3(k * (4.2 + R) - tm * 0.3) - 0.5) + wob * 0.05 * sin(tm * 19.0 + k.y * 8.0 + k.x * 5.0) + 0.018 * sin(tm * 6.3);
+	vec3 k = q * d; float f = 1.0 + 0.24 * (n3(k * 2.1 + tm * 0.22) - 0.5) + 0.13 * (n3(k * (4.2 + R) - tm * 0.3) - 0.5) + wob * 0.05 * sin(tm * 19.0 + k.y * 8.0 + k.x * 5.0) + 0.018 * sin(tm * 6.3) + coat * 0.16 * (n3(k * 7.0) - 0.4);
 	for (int i = 0; i < 14; i++) { float a = dot(k, bump[i].xyz); f += bump[i].w * exp((a - 1.0) * (9.0 + 5.0 * R)); }
 	vec3 p = d * R * f; float l = length(vel); if (l > 0.01) { float s = dot(d, vel / l); p += vel * R * 0.05 * s * abs(s); p.y *= 1.0 - min(0.12, l * 0.012); }
 	p.y *= 0.95; float fl = -R * 0.80; if (p.y < fl) { p.xz *= 1.0 + (fl - p.y) * 0.45 / R; p.y = fl + 0.01; } return p;
@@ -25,5 +25,8 @@ void fragment() {
 	vec3 d = texture(fleshn, p.xy * 3.7 + p.z * 2.0).xyz * 2.0 - 1.0; vec3 o = vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z + vec3(d.xy, 0.0) * 0.3;
 	NORMAL = normalize((VIEW_MATRIX * vec4(transpose(q) * normalize(normalize(no) + o * 1.1), 0.0)).xyz);
 	float beat = 0.5 + 0.5 * sin(tm * 6.3); c *= 0.80 + 0.35 * h.r; c = mix(c, vec3(0.42, 0.02, 0.03), h.b * (0.25 + 0.5 * beat) * 0.6); c = mix(c, vec3(0.85, 0.42, 0.34), clamp(bl * 1.1, 0.0, 0.55)); c = mix(c, vec3(0.42, 0.44, 0.06), gorge * 0.22 * h.r);
-	c = mix(vec3(dot(c, vec3(0.45, 0.4, 0.15))), c, 1.05) * vec3(0.90, 0.50, 0.54); ALBEDO = max(c, vec3(0.0)); ROUGHNESS = clamp(h.g * 0.75, 0.05, 1.0); SPECULAR = 0.6; CLEARCOAT = 0.65; CLEARCOAT_ROUGHNESS = 0.09; BACKLIGHT = vec3(0.30, 0.035, 0.025); RIM = 0.35; RIM_TINT = 0.8;
+	c = mix(vec3(dot(c, vec3(0.45, 0.4, 0.15))), c, 1.05) * vec3(0.90, 0.50, 0.54); if (coat > 0.02) { // crushed people: rags, skin and pulp packed into the meat
+		vec3 q0 = vd * 5.0 + 0.6 * h; vec3 id = floor(q0); float a = h3(id + 3.1); float b0 = h3(id + 11.7); vec3 rag = a < 0.3 ? vec3(0.05, 0.09, 0.24) : (a < 0.5 ? vec3(0.50, 0.46, 0.42) : (a < 0.75 ? vec3(0.62, 0.33, 0.23) : vec3(0.045, 0.04, 0.045)));
+		float on = step(1.0 - coat * 0.72, b0) * smoothstep(0.30, 0.50, h.r + 0.25 * d.x); c = mix(c, mix(rag, vec3(0.22, 0.006, 0.01), 0.45 * h.g + 0.2), on); }
+	ALBEDO = max(c, vec3(0.0)); ROUGHNESS = clamp(h.g * 0.75, 0.05, 1.0); SPECULAR = 0.6; CLEARCOAT = 0.65; CLEARCOAT_ROUGHNESS = 0.09; BACKLIGHT = vec3(0.30, 0.035, 0.025); RIM = 0.35; RIM_TINT = 0.8;
 }
