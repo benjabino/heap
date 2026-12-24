@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b8ayjmcykje46"
-path="res://.godot/imported/slurp3.wav-cd6582768ead4402999a1f15511658ca.sample"
+uid="uid://cbd11qa1xwp6p"
+path="res://.godot/imported/limb4.wav-77f67b8587a9c552dec6b14a221b903f.sample"
 
 [deps]
 
-source_file="res://snd/slurp3.wav"
-dest_files=["res://.godot/imported/slurp3.wav-cd6582768ead4402999a1f15511658ca.sample"]
+source_file="res://snd/limb4.wav"
+dest_files=["res://.godot/imported/limb4.wav-77f67b8587a9c552dec6b14a221b903f.sample"]
 
 [params]
 

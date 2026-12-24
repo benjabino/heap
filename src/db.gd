@@ -2,6 +2,7 @@ class_name DB
 # Every mutation changes what your body does. "at" is [parent, parent level needed].
 const U = {
 	"arms": {"n": "Arms", "max": 8, "c": 700, "g": 1.75, "at": [], "p": [195, 118], "d": ["You have one weak arm", "%d arms, each tearing at someone"]},
+	"frenzy": {"n": "Blood frenzy", "max": 4, "c": 4200, "g": 2.7, "at": ["arms", 2], "p": [195, 48], "d": ["A full limb meter drives you mad for 5 seconds", "Frenzy lasts %d seconds and needs fewer limbs"]},
 	"hooks": {"n": "Meat hooks", "max": 3, "c": 3200, "g": 4.6, "at": ["arms", 1], "p": [108, 92], "d": ["Your arms only sometimes tear people", "Hooks rip a limb off nearly everyone you grab", "Half the time, two arms grab the same person and tear them in two", "Two arms pull people into pieces instead of halves"]},
 	"fling": {"n": "Butcher's throw", "max": 3, "c": 16000, "g": 4.2, "at": ["hooks", 2], "p": [40, 48], "d": ["Torn bodies drop", "Torn halves are hurled at the crowd and knock people flat", "A thrown body kills whoever it hits", "Thrown bodies plough through a whole row"]},
 	"crawl": {"n": "Crawlers", "max": 4, "c": 22000, "g": 3.4, "at": ["hooks", 2], "p": [38, 142], "d": ["Torn people die", "Up to %d torn torsos drag themselves off to kill for you"]},
@@ -27,6 +28,7 @@ static func text(k: String, l: int) -> String:
 	var v = 0
 	match k:
 		"arms": v = 1 + l
+		"frenzy": v = 5 + l
 		"crawl": v = crawlers(l)
 		"musk": v = 11 * l
 		"gut": v = int(round(100 * worth(l)))
@@ -52,6 +54,6 @@ static func fmt(v: float) -> String:
 	if v < 1e6: return ("%.1f tonnes" if v < 1e5 else "%.0f tonnes") % (v / 1000.0)
 	if v < 1e9: return ("%.1f kilotonnes" if v < 1e8 else "%.0f kilotonnes") % (v / 1e6)
 	return "%.1f megatonnes" % (v / 1e9)
-static var E := 1.7
+static var E := 2.5
 static func price(k: String, l: int) -> float: # the curve that paces the whole game
 	var v = 700.0 * pow(U[k].c * pow(U[k].g, l) / 700.0, E); var q = pow(10.0, floor(log(v) / log(10.0)) - 1.0); return round(v / q) * q

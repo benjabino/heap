@@ -1,7 +1,7 @@
 shader_type spatial;
 vec4 lin(vec4 c) { return vec4(pow(c.rgb, vec3(2.2)), c.a); } // colour maps are decoded here so every GPU agrees
 uniform sampler2D alb : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D nm : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D ro : filter_linear_mipmap, repeat_enable; uniform sampler2D blood : filter_linear; uniform sampler2D fleshh : filter_linear_mipmap, repeat_enable;
-uniform vec2 half_size = vec2(17.0); uniform sampler2D flesh : filter_linear_mipmap, repeat_enable; uniform float sc = 0.17; uniform float dim = 0.6; uniform int marks = 2; uniform float rot = 0.0;
+uniform vec2 half_size = vec2(17.0); uniform sampler2D flesh : filter_linear_mipmap, repeat_enable; uniform float sc = 0.17; uniform float dim = 0.6; uniform int marks = 2; uniform float rot = 0.0; uniform vec4 ring = vec4(0.0);
 varying vec2 w;
 void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
 void fragment() {
@@ -17,5 +17,6 @@ void fragment() {
 		float gn = texture(fleshh, w * 0.045).r * 0.6 + n * 0.4; gr = smoothstep(0.72 - rot * 0.42, 0.80 - rot * 0.42, gn); vec3 f = lin(texture(flesh, w * 0.32)).rgb * vec3(0.62, 0.30, 0.32); f *= 0.8 + 0.35 * sin(TIME * 5.0 + w.x * 0.4 + w.y * 0.3) * texture(fleshh, w * 0.32).b + 0.1; c = mix(c, f, gr * (1.0 - m * 0.75)); }
 	float wet = max(max(m, mb), gr * 0.85); vec2 g = vec2(texture(blood, u + e.xy).r - texture(blood, u - e.xy).r, texture(blood, u + e.yx).r - texture(blood, u - e.yx).r); vec3 t = texture(nm, w * sc).xyz * 2.0 - 1.0; t.xy *= 1.0 - wet * 0.85; vec2 rip = (texture(fleshh, w * 0.45 + 0.2).rg - texture(fleshh, w * 0.45 + vec2(0.203, 0.2)).rg) * 0.5;
 	vec3 nn = normalize(vec3(t.x - g.x * 1.5 + rip.x * wet, 1.0, -t.y - g.y * 1.5 + rip.y * wet)); NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
+	if (ring.w > 0.0) { float rd = abs(length(w - ring.xy) - ring.z); EMISSION = vec3(1.6, 0.12, 0.04) * exp(-rd * rd * 7.0) * ring.w; }
 	ALBEDO = c; ROUGHNESS = mix(texture(ro, w * sc).r, 0.06, wet); SPECULAR = mix(0.4, 0.65, wet);
 }

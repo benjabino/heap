@@ -14,7 +14,7 @@ func drive():
 	if g.bile >= 1 and randf() < 0.2: g.vomit()
 func go(a):
 	await process_frame
-	g.save = {"kg": 0.0, "tot": 0.0, "lv": {}, "runs": 5, "best": 0.0, "ate": 0, "out": 0, "at": 0}; g.pi = 0; g.set_process(false); g.fast = false; if a[0] == "time" and a.size() > 1: g.pi = int(a[1])
+	g.save = {"kg": 0.0, "tot": 0.0, "lv": {}, "runs": 9, "best": 0.0, "ate": 0, "out": 0, "at": 0}; g.pi = 0; g.set_process(false); g.fast = false; if a[0] == "time" and a.size() > 1: g.pi = int(a[1])
 	if a[0] == "time":
 		g.save.lv = {"arms": 8, "hooks": 3, "fling": 3, "crawl": 4, "musk": 8, "gut": 7, "maw": 4, "tongue": 4, "ribs": 4, "slime": 4, "heart": 4, "bile": 6, "splash": 4, "shard": 3, "pool": 3, "scream": 3}; g.start(); var worst = 0; var sum = 0; var m = 0; var dw = 0
 		while not g.fin and m < 60 * 50:

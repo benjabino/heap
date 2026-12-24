@@ -1,7 +1,7 @@
 class_name Web extends Control
 # The upgrade screen: your real body in the middle, with every mutation hanging off it by a sinew.
 signal bought(k); signal hunt
-var g; var sel := "arms"; var t := 0.0; var pop := {}; var seen: Array = []; var anton: Font; var body: Font; var bold: Font; var note := ""; var hot := 0.0; var pv := 0
+var g; var sel := "arms"; var t := 0.0; var pop := {}; var seen: Array = []; var anton: Font; var body: Font; var bold: Font; var note := ""; var hot := 0.0; var pv := 0; var shown := 0.0; var tk := 0
 const CY := 262.0
 func _init(game, f1, f2, f3): g = game; anton = f1; body = f2; bold = f3; set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP
 func lv(k) -> int: return g.save.lv.get(k, 0)
@@ -12,14 +12,15 @@ func at(k) -> Vector2: var p = DB.U[k].p; return Vector2(size.x * 0.5 - 195.0 + 
 func look_y() -> float: return 1.0 - (0.5 - center().y / maxf(1.0, size.y)) * 11.0
 func center() -> Vector2: return Vector2(size.x * 0.5, 146.0 + (CY - 48.0) * ky())
 func show_up(n: String):
-	note = n; visible = true; t = 0.0; pv = g.pi
+	note = n; visible = true; t = 0.0; shown = maxf(0.0, g.save.kg - g.kg); tk = 0; pv = g.pi
 	for k in DB.U: if open(k) and not seen.has(k): seen.append(k); pop[k] = 1.6
+	var bc = 1e30; for k in DB.U: if open(k) and lv(k) < DB.U[k].max and cost(k) < bc: bc = cost(k); sel = k # start on the next thing within reach
 	if not open(sel): sel = "arms"
 func buy(k) -> bool:
 	if not open(k) or lv(k) >= DB.U[k].max or g.save.kg < cost(k): return false
 	g.save.kg -= cost(k); g.save.lv[k] = lv(k) + 1; pop[k] = 1.0; hot = 1.0; bought.emit(k)
 	for j in DB.U: if open(j) and not seen.has(j): seen.append(j); pop[j] = 1.7
-	return true
+	shown = g.save.kg; return true
 func rb() -> Rect2: return Rect2(18, size.y - 150, size.x - 36, 54)
 func rh() -> Rect2: return Rect2(18, size.y - 86, size.x - 36, 62)
 func _gui_input(e):
@@ -40,7 +41,12 @@ func _gui_input(e):
 			g.pi = pv; g.save.at = pv; g.store(); hunt.emit()
 func _process(dt):
 	if not visible: return
-	t += dt; hot = maxf(0.0, hot - dt * 2.0)
+	t += dt
+	if g.kg > 0 and t > 0.35 and shown < g.save.kg and t < 2.0: # what you ate lands on the pile, thump by thump
+		shown = minf(g.save.kg, shown + g.kg * dt / 1.1); var n = int(t * 11.0); if n > tk: tk = n; g.sfx.play("tick", -2, 0.8 + 0.35 * (t - 0.35)); g.buzz(8)
+		if shown >= g.save.kg: hot = 1.0; g.sfx.play("mash", 2, 0.7); g.buzz(40); g.wob = 1.8; for k in DB.U: if open(k) and lv(k) < DB.U[k].max and g.save.kg >= cost(k): pop[k] = maxf(pop.get(k, 0.0), 0.9)
+	elif t >= 2.0 or g.kg <= 0: shown = g.save.kg
+	hot = maxf(0.0, hot - dt * 2.0)
 	for k in pop: pop[k] = maxf(0.0, pop[k] - dt * 1.9)
 	queue_redraw()
 func _draw():
@@ -51,17 +57,21 @@ func _draw():
 		var grow = clampf(1.7 - pop.get(k, 0.0), 0.0, 1.0) if lv(k) == 0 else 1.0; var w = 3.0 + minf(9.0, lv(k) * 1.5); var pts = PackedVector2Array(); var m = (a + p) * 0.5 + Vector2(sin(t * 1.3 + p.x) * 7.0, 12.0 + cos(t * 1.1 + p.y) * 5.0)
 		for i in 15: var u = i / 14.0 * grow; pts.append(a.lerp(m, u).lerp(m.lerp(p, u), u))
 		draw_polyline(pts, Color(0.05, 0.008, 0.01), w + 5.0, true); draw_polyline(pts, Color(0.50, 0.09, 0.08) if lv(k) > 0 else Color(0.20, 0.05, 0.05), w, true); if lv(k) > 0: draw_polyline(pts, Color(0.86, 0.42, 0.34, 0.6), w * 0.28, true)
+	for k in DB.U: # what is still growing under the skin
+		var pr = DB.U[k].at; if open(k) or pr.is_empty() or not open(pr[0]) or lv(pr[0]) == 0: continue
+		var p = at(k); var a = at(pr[0]); draw_line(a, p, Color(0.16, 0.035, 0.035, 0.9), 3.0, true); var er = 15.0 + 1.2 * sin(t * 3.0 + p.x); draw_circle(p, er + 3, Color(0.03, 0.005, 0.007)); draw_circle(p, er, Color(0.22, 0.05, 0.05)); draw_circle(p - Vector2(4, 5), er * 0.35, Color(1, 0.6, 0.5, 0.12)); txt(anton, "?", p + Vector2(0, 7), 18, Color(0.75, 0.45, 0.36))
 	for k in DB.U:
 		if not open(k): continue
 		var p = at(k); var n = lv(k); var mx = n >= DB.U[k].max; var can = not mx and g.save.kg >= cost(k); var pp: float = pop.get(k, 0.0); if pp > 1.0 and n == 0: continue
 		var r = 27.0 * (1.0 + 0.4 * sin(clampf(pp, 0.0, 1.0) * PI) + (0.035 * sin(t * 6.0) if can else 0.0))
 		draw_circle(p, r + 4.0, Color(0.03, 0.005, 0.007)); draw_circle(p, r, Color(0.36, 0.055, 0.05) if n > 0 else Color(0.13, 0.035, 0.035)); draw_circle(p - Vector2(r * 0.25, r * 0.35), r * 0.5, Color(1, 0.6, 0.5, 0.07)); draw_arc(p, r, 0, TAU, 40, Color.WHITE if sel == k else (Color(1.0, 0.72, 0.25) if can else Color(0.42, 0.13, 0.12)), 3.5 if sel == k else 2.4, true)
 		if n > 0: draw_arc(p, r + 4.5, -PI / 2, -PI / 2 + TAU * n / DB.U[k].max, 40, Color(0.92, 0.80, 0.58), 2.6, true)
+		if not mx and not can: draw_arc(p, r - 1.0, -PI / 2, -PI / 2 + TAU * clampf(shown / cost(k), 0.0, 1.0), 40, Color(1.0, 0.62, 0.20, 0.95), 4.0, true)
 		if pp > 0.0: draw_arc(p, r + (1.0 - clampf(pp, 0, 1)) * 34.0, 0, TAU, 40, Color(1, 0.75, 0.5, clampf(pp, 0, 1)), 4.0, true)
 		draw_set_transform(p, 0, Vector2.ONE * r / 27.0); icon(k, Color(0.96, 0.88, 0.74) if n > 0 or can else Color(0.55, 0.42, 0.38)); draw_set_transform(Vector2.ZERO)
 	var W = size.x
 	for i in 13: draw_rect(Rect2(0, i * 10, W, 10), Color(0.02, 0.006, 0.008, 0.86 * (1.0 - pow(i / 13.0, 2.0))))
-	txt(anton, DB.fmt(g.save.kg), Vector2(W / 2, 62), 42, Color(0.98, 0.92, 0.84)); var st = g.stage(); var nx = "" if st >= g.ST.size() - 1 else "  %d more to get worse" % (g.ST[st + 1] - g.total())
+	txt(anton, DB.fmt(shown), Vector2(W / 2, 62), int(42 + 12 * hot), Color(0.98, 0.92, 0.84).lerp(Color(1, 0.55, 0.3), hot)); var st = g.stage(); var nx = "" if st >= g.ST.size() - 1 else "  %d more to get worse" % (g.ST[st + 1] - g.total())
 	txt(body, note, Vector2(W / 2, 84), 16, Color(0.85, 0.74, 0.66)); txt(bold, g.SN[st] + "." + nx, Vector2(W / 2, 104), 16, Color(0.93, 0.42, 0.30))
 	var y = size.y - 268.0; var u = DB.U[sel]; var l = lv(sel); var full = l >= u.max
 	draw_rect(Rect2(0, y - 28, W, 300), Color(0.02, 0.006, 0.008, 0.82)); txt(anton, u.n + ("" if l == 0 else "  %d/%d" % [l, u.max]), Vector2(W / 2, y + 8), 27, col_bone)
@@ -82,6 +92,7 @@ func icon(k: String, c: Color):
 	match k:
 		"arms":
 			for s in [-1, 1]: L([V.call(0, 10), V.call(s * 11, 2), V.call(s * 9, -10)], 5, red); for j in 3: L([V.call(s * 9, -10), V.call(s * 9 + (j - 1) * 4, -17)], 2, c)
+		"frenzy": for j in 7: var a = j / 7.0 * TAU - PI / 2; L([Vector2.from_angle(a) * 5, Vector2.from_angle(a + 0.25) * 16], 4, red if j % 2 else c)
 		"hooks": draw_arc(V.call(-1, 4), 9, -0.4, PI * 1.05, 20, c, 4, true); L([V.call(8, 1), V.call(8, -15)], 4, c); tri(V.call(-13, 5), V.call(-6, 5), V.call(-11, -4), c)
 		"fling": draw_circle(V.call(9, -6), 6, red); for j in 3: L([V.call(-15, -10 + j * 8), V.call(-1 - j * 2, -9 + j * 7)], 2.4, c)
 		"crawl": draw_circle(V.call(10, -3), 5, c); L([V.call(5, 1), V.call(-7, 5)], 8, red); L([V.call(5, 0), V.call(12, 11)], 3, c); for j in 3: L([V.call(-10, 5), V.call(-17, 2 + j * 4)], 2, red)
