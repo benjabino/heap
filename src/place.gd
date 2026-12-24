@@ -7,9 +7,9 @@ const D = [
 	{"n": "The rave", "go": "Hunt the rave", "hx": 17.0, "hz": 17.0, "crowd": 70, "w": 4.0, "c": 900000.0, "fl": "floor", "sc": 0.17, "dim": 0.6, "cast": ["blonde", "hoodie", "party", "denim", "jacket", "tee", "suit"], "boss": "suit", "key": [Color(1.0, 0.93, 0.88), 25.0], "amb": 0.75, "fog": Color(0.045, 0.02, 0.035), "sp": [Color(1, 0.10, 0.22), Color(0.12, 0.28, 1), Color(1, 0.45, 0.08)], "se": 34.0},
 	{"n": "The casino", "go": "Hunt the casino", "hx": 19.0, "hz": 19.0, "crowd": 105, "w": 8.0, "c": 2.5e7, "fl": "casino", "sc": 0.16, "dim": 0.85, "cast": ["suit", "party", "blonde", "suit", "chef", "party", "jacket"], "boss": "guard", "key": [Color(1.0, 0.86, 0.66), 26.0], "amb": 0.8, "fog": Color(0.05, 0.025, 0.015), "sp": [Color(1, 0.55, 0.12), Color(1, 0.12, 0.5), Color(0.3, 0.2, 1)], "se": 26.0},
 	{"n": "The mega mall", "go": "Hunt the mega mall", "hx": 26.0, "hz": 26.0, "crowd": 170, "w": 16.0, "c": 2.2e8, "fl": "mall", "sc": 0.13, "dim": 0.62, "cast": ["shopper", "vest", "tee", "jacket", "denim", "hoodie", "blonde", "chef", "worker", "suit", "party"], "boss": "guard", "key": [Color(1.0, 0.97, 0.93), 25.0], "amb": 0.85, "fog": Color(0.04, 0.035, 0.035), "sp": [Color(0.4, 0.75, 1), Color(1, 0.3, 0.6), Color(1, 0.8, 0.3)], "se": 20.0}]
-var i := 0; var props: Array = []; var solid: StandardMaterial3D; var lit: StandardMaterial3D; var kits := {}
+var i := 0; var props: Array = []; var solid: StandardMaterial3D; var lit: StandardMaterial3D; var ghost: StandardMaterial3D; var kits := {}
 class Prop:
-	var n: Node3D; var x := 0.0; var z := 0.0; var r := 0.6; var need := 0.9; var cols: Array = []; var kind := ""; var h := 1.0
+	var n: Node3D; var x := 0.0; var z := 0.0; var r := 0.6; var need := 0.9; var cols: Array = []; var kind := ""; var h := 1.0; var ghost := false
 # kind: [radius, body size needed to smash it, height, weight]
 const K = {"tank": [0.72, 0.62, 2.1], "bench": [0.95, 0.72, 1.0], "gurney": [0.8, 0.55, 0.9], "rack": [0.6, 0.8, 1.9], "car": [1.55, 1.55, 1.4], "taxi": [1.55, 1.55, 1.4], "police": [1.55, 1.55, 1.5], "cart": [0.75, 0.9, 1.9], "bin": [0.4, 0.6, 1.0], "hydrant": [0.3, 0.6, 0.8], "bar": [1.0, 1.0, 1.1], "amp": [0.7, 1.0, 1.3], "slot": [0.55, 1.15, 1.8], "table": [1.25, 1.3, 0.95], "roulette": [1.25, 1.3, 0.95], "kiosk": [1.2, 1.4, 2.0], "planter": [0.95, 1.2, 1.5], "seat": [0.8, 0.9, 0.6], "mannequin": [0.4, 0.8, 1.9], "stall": [1.1, 1.3, 1.2], "fountain": [3.0, 3.4, 1.8]}
 func rbox(st: SurfaceTool, s: Vector3, r: float, x: Transform3D, c: Color): # a box with rounded edges, so light catches every corner
@@ -100,6 +100,7 @@ func clear(n: Node): for c in n.get_children(): c.queue_free()
 func build(j: int):
 	i = j; clear(self); props.clear(); var d = D[i]; var hx: float = d.hx; var hz: float = d.hz; var R = RandomNumberGenerator.new(); R.seed = 77 + i
 	if not solid:
+		ghost = StandardMaterial3D.new(); ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ghost.albedo_color = Color(1, 1, 1, 0.22); ghost.vertex_color_use_as_albedo = true; ghost.roughness = 0.4
 		solid = StandardMaterial3D.new(); solid.vertex_color_use_as_albedo = true; solid.roughness = 0.34; solid.metallic_specular = 0.6; lit = StandardMaterial3D.new(); lit.vertex_color_use_as_albedo = true; lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var W = SurfaceTool.new(); W.begin(Mesh.PRIMITIVE_TRIANGLES); var G = SurfaceTool.new(); G.begin(Mesh.PRIMITIVE_TRIANGLES); var T = func(x, y, z): return Transform3D(Basis(), Vector3(x, y, z))
 	var wc = [Color(0.30, 0.36, 0.36), Color(0.10, 0.08, 0.075), Color(0.05, 0.042, 0.046), Color(0.13, 0.015, 0.025), Color(0.42, 0.38, 0.33)][i]
@@ -138,4 +139,4 @@ func build(j: int):
 			for q in [[-13, -14], [13, -14], [-13, 2], [13, 2], [-13, 16], [13, 16], [0, 10], [-5, 20], [5, 20], [0, -20]]: add_prop("kiosk", q[0], q[1], R.randf_range(-0.2, 0.2), R.randi() % 12)
 			for k in 20: var s = -1 if k % 2 else 1; add_prop(["mannequin", "stall", "mannequin", "bin", "seat", "planter"][R.randi() % 6], s * R.randf_range(18.5, 23.8), -23.5 + k * 2.45, PI / 2 * s, R.randi() % 12)
 			for q in [[-7, 14], [7, 14], [-8, 7], [8, 7], [-18, -20], [18, -20]]: add_prop("stall", q[0], q[1], R.randf_range(-0.5, 0.5), R.randi() % 4)
-	var m = W.commit(); m.surface_set_material(0, solid); var g2 = G.commit_to_arrays(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, g2); m.surface_set_material(1, lit); var o = MeshInstance3D.new(); o.mesh = m; add_child(o)
+	var m = W.commit(); m.surface_set_material(0, solid); var g2 = G.commit_to_arrays(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, g2); m.surface_set_material(1, lit); var o = MeshInstance3D.new(); o.mesh = m; add_child(o); o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
