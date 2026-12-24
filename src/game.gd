@@ -36,7 +36,7 @@ func _ready():
 			for k in save.lv: save.lv[k] = int(save.lv[k])
 	hz = DisplayServer.screen_get_refresh_rate(); if hz < 1: hz = 60.0
 	if OS.has_feature("mobile"): top3d = clampf(1000.0 / maxf(1.0, DisplayServer.window_get_size().x), 0.6, 1.0); get_viewport().scaling_3d_scale = top3d
-	bumps.resize(14); dp.resize(DM); dv.resize(DM); dr.resize(DM); db.resize(DM); gx.resize(GW * GW); pg.resize(GW * GW); sfx = Sfx.new(); add_child(sfx); world(); body(); ui(); pi = clampi(int(save.get("at", 0)), 0, int(save.get("out", 0))); start()
+	bumps.resize(14); dp.resize(DM); dv.resize(DM); dr.resize(DM); db.resize(DM); gx.resize(GW * GW); pg.resize(GW * GW); sfx = Sfx.new(); add_child(sfx); world(); body(); ui(); menu = Menu.new(self); web.get_parent().add_child(menu); pi = clampi(int(save.get("at", 0)), 0, int(save.get("out", 0))); start()
 func store(): if not fast: var f = FileAccess.open("user://heap.json", FileAccess.WRITE); f.store_string(JSON.stringify(save))
 # ---------------------------------------------------------------- the club
 func world():
@@ -89,9 +89,9 @@ func onward(): # too big for here: smash straight through into the next place, s
 	pi += 1; ps.clear(); gibs.clear(); ropes.clear(); teth.clear(); pools.clear(); shards.clear(); trail.clear(); mash.clear(); mashn = 0; gush.clear(); rings.clear(); aimn = 0; dn = 0; tong.t = -1.0; tong.got = []
 	for a in arms: a.p = null; a.mate = null; a.m = 0; a.cd = 0.3
 	enter(); blood.wipe = true; r0 = R; rush = false; life = minf(lmax, life + 6.0); pos = Vector3(0, 0, 4); look = pos; vel = Vector3(); spawn = 0.0; for i in int(pack() * 0.9): person(false)
-	note("You burst into " + Place.D[pi].n.to_lower() + "  +6 sec", 2.4, pos, 36); flash = 1.0; shake = 0.9; kick = 2.4; wob = 3.5; onlens(6); sfx.play("burst", 4, 0.7); sfx.play("scream", 2); buzz(220)
+	cdist += 12.0 + R * 4.0; note("You burst into " + Place.D[pi].n.to_lower() + "  +6 sec", 2.4, pos, 36); flash = 1.0; shake = 0.9; kick = 2.4; wob = 3.5; onlens(6); sfx.play("burst", 4, 0.7); sfx.play("scream", 2); buzz(220)
 func expand(): # the walls cannot hold you: the map gets bigger and a crowd pours in through the hole
-	ex += 1; var d = Place.D[pi]; var ox = HX; var oz = HZ; var f = room(ex); HX = d.hx * f; HZ = d.hz * f; ZB = -13.0 * f if pi == 2 else -HZ + 0.4; fmesh.size = Vector2(HX, HZ) * 2; shake = 0.75; kick = 2.2; wob = 3.0; stop = 0.10; lastst = 9.0; buzz(160); sfx.play("burst", 3, 0.62); sfx.play("crunch", 4, 0.6); note(["The walls gave way", "They keep coming", "Nothing holds you"][mini(ex - 1, 2)] if ex != 5 else "More. More", 1.6, Vector3(pos.x, R * 2.2 + 1.2, pos.z), 34)
+	ex += 1; cdist += 7.0 + R * 3.0; var d = Place.D[pi]; var ox = HX; var oz = HZ; var f = room(ex); HX = d.hx * f; HZ = d.hz * f; ZB = -13.0 * f if pi == 2 else -HZ + 0.4; fmesh.size = Vector2(HX, HZ) * 2; shake = 0.75; kick = 2.2; wob = 3.0; stop = 0.10; lastst = 9.0; buzz(160); sfx.play("burst", 3, 0.62); sfx.play("crunch", 4, 0.6); note(["The walls gave way", "They keep coming", "Nothing holds you"][mini(ex - 1, 2)] if ex != 5 else "More. More", 1.6, Vector3(pos.x, R * 2.2 + 1.2, pos.z), 34)
 	if not fast: for i in 46: var s = randi() % 3; var a = Vector3(randf_range(-ox, ox), randf_range(0.5, 4.5), -oz) if s == 2 else Vector3(ox * (1 if s else -1), randf_range(0.5, 4.5), randf_range(-oz, oz)); var z = randf_range(0.3, 1.1); junk.append([a, Vector3(-a.x * randf_range(0.1, 0.5), randf_range(1, 6), randf_range(-3, 3) + (6.0 if s == 2 else 0.0)), Basis.from_euler(a), Vector3(z, z * randf_range(0.3, 0.8), 0.25), [Color(0.30, 0.36, 0.36), Color(0.14, 0.11, 0.10), Color(0.09, 0.08, 0.09), Color(0.2, 0.03, 0.04), Color(0.42, 0.38, 0.33)][pi], 0.0])
 	while junk.size() > 150: junk.pop_front()
 	for i in int(pack() * 0.4): if ps.size() < 380: person(true)
@@ -167,6 +167,9 @@ func blv() -> int: # your body level: every part level you have ever earned, kep
 	return n
 func grown() -> float: return pow(1.0 + 0.04 * blv(), 0.44) # how much bigger you start, every hunt
 var blv0 := 0
+func wipe(): # a brand new body
+	save = {"kg": 0.0, "tot": 0.0, "lv": {}, "runs": 0, "best": 0.0, "ate": 0}; store(); web.seen.clear(); web.pop.clear(); web.sel = "arms"; pi = 0; start()
+var menu: Menu
 func start():
 	if labor > 0: deliver()
 	birth = 0.0; labor = 0.0; home = pi; enter(); title = 2.6; mode = "run"; web.visible = false; blood.wipe = true; ps.clear(); gibs.clear(); arms.clear(); ropes.clear(); pools.clear(); shards.clear(); trail.clear(); dn = 0; tt = 0; panic = false; lmax = 26.0 + 4 * lv("heart"); life = lmax; pos = Vector3(0, 0, [2.6, 6.0, 5.0, 7.5, 6.5, 0.0][pi]); look = pos; vel = Vector3(); mass = [0.45, 0.7, 1.0, 1.6, 2.4, 1.6][pi]; var rb0 = 0.5 * pow(mass, 0.44); mass *= 1.0 + 0.04 * blv(); blv0 = blv(); R = 0.5 * pow(mass, 0.44); Rv = R; trophies = 0; Q = Basis(); wob = 0; bile = 0; kills = 0; kg = 0; combo = 0; comt = 0; chain = 0; chaint = 0; ending = 0; fin = false; spawn = 0; tier = 0; given = 0; teth.clear(); feed.clear(); fly.clear(); pkn = 0; calls.clear(); wreck = 0; wrecks = 0; S = 1.0; hgt = 0; fallen.clear(); hero = 3.0; mash.clear(); mashn = 0; mrun = 0; coat = 0.0; huds.clear(); hudt = 3.0; aimn = 0; gush.clear(); r0 = (R + rb0) * 0.5; taste = ""; skn = 0; rings.clear(); gain = 0.0; rush = false; goals(); limbs = 0; lgot = 0; frn = 0; mad = 0.0; surge = 0.0; lead = Vector3(); bonus = 0; trophies = 0; tong.t = -1.0; tong.cd = 3.0; cdist = 8.0; drag = Vector2(); pops.clear(); lens.clear(); heap.visible = true; cam.v_offset = 0
@@ -542,6 +545,7 @@ func finish():
 	if blv() > blv0: web.note = "Body level %d. You now start %d%% bigger, for good.  +%s" % [blv(), roundi((grown() - 1.0) * 100), DB.fmt(kg)]
 # ---------------------------------------------------------------- the loop
 func _process(dt):
+	if menu.panel.visible: return
 	dt = minf(dt, 0.05); perf(dt); flash = maxf(0, flash - dt * 1.6); var sdt = dt
 	lastst += dt
 	if stop > 0 and lastst > 0.45: stop -= dt; sdt = dt * 0.25; if stop <= 0: lastst = 0.0
@@ -958,7 +962,7 @@ func draw_world(dt: float):
 		l.visible = run
 	if den:
 		cam.position = Vector3(0, 7.6, 14.2 - 1.1 * birth) + Vector3(sin(tt * 61.0), sin(tt * 53.0), 0) * shake * 0.12; cam.look_at(Vector3(0, web.look_y(), 3), Vector3.UP); key.position = Vector3(-4, 8, 8); key.look_at(Vector3(0, 0.8, 3), Vector3.UP); return
-	lead = lead.lerp(vel * 0.22, 1.0 - exp(-2.6 * dt)); var k = 1.0 - exp(-9.0 * dt); look = look.lerp(pos + lead, k); cdist = lerpf(cdist, 8.0 + R * 5.0 + (0.8 if mad > 0 else 0.0), 1.0 - exp(-2.2 * dt)); var D = cdist - kick * 0.6; var sk = shake * shake * 0.55; var j = Vector3(sin(tt * 61.0) + sin(tt * 37.0 + 1.0), sin(tt * 53.0 + 2.0) + sin(tt * 41.0), 0) * sk; cam.position = Vector3(look.x, D * 0.78, look.z + D * 0.63) + j; cam.look_at(Vector3(look.x, R * 0.55, look.z - 0.4) + j * 0.5, Vector3.UP); key.position = pos + Vector3(-5.5, 13 + R, 4.5); key.look_at(pos, Vector3(0, 0, -1))
+	lead = lead.lerp(vel * 0.22, 1.0 - exp(-2.6 * dt)); var k = 1.0 - exp(-9.0 * dt); look = look.lerp(pos + lead, k); cdist = lerpf(cdist, 8.0 + R * 5.0 + (0.8 if mad > 0 else 0.0), 1.0 - exp((-2.2 if cdist < 8.5 + R * 5.0 else -0.9) * dt)); var D = cdist - kick * 0.6; var sk = shake * shake * 0.55; var j = Vector3(sin(tt * 61.0) + sin(tt * 37.0 + 1.0), sin(tt * 53.0 + 2.0) + sin(tt * 41.0), 0) * sk; cam.position = Vector3(look.x, D * 0.78, look.z + D * 0.63) + j; cam.look_at(Vector3(look.x, R * 0.55, look.z - 0.4) + j * 0.5, Vector3.UP); key.position = pos + Vector3(-5.5, 13 + R, 4.5); key.look_at(pos, Vector3(0, 0, -1))
 func overlay(W: float, H: float): # what lands on the glass
 	for l in lens:
 		l[3] -= get_process_delta_time(); l[1] += get_process_delta_time() * l[2] * 0.10; var k: int = l[4]; hud.draw_texture_rect_region(stamps, Rect2(l[0] * W - l[2] * 0.5, l[1] - l[2] * 0.5, l[2], l[2]), Rect2((k % 4) * 256 + 4, (k / 4) * 256 + 4, 246, 246), Color(0.34, 0.004, 0.01, clampf(l[3], 0, 1) * 0.8))
