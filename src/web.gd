@@ -13,6 +13,7 @@ func look_y() -> float: return 1.0 - (0.5 - center().y / maxf(1.0, size.y)) * 11
 func center() -> Vector2: return Vector2(size.x * 0.5, 146.0 + (CY - 48.0) * ky())
 func show_up(n: String):
 	note = n; visible = true; t = 0.0; shown = maxf(0.0, g.save.kg - g.kg); tk = 0; pv = g.pi
+	var o = int(g.save.get("out", 0)); if o < Place.D.size() - 1 and g.save.kg >= Place.D[o + 1].c: pv = o + 1 # you can afford the way out: put it on the big button
 	for k in DB.U: if open(k) and not seen.has(k): seen.append(k); pop[k] = 1.6
 	var bc = 1e30; for k in DB.U: if open(k) and lv(k) < DB.U[k].max and cost(k) < bc: bc = cost(k); sel = k # start on the next thing within reach
 	if not open(sel): sel = "arms"
