@@ -18,7 +18,7 @@ class Arm:
 	var p: P = null; var m := 0; var t := 0.0; var cd := 0.0; var ph := 0.0; var tip := Vector3(); var from := Vector3(); var mate: Arm = null
 class Rope:
 	var a: Gib; var b: Gib; var t := 0.0; var len := 1.6; var w := 0.035; var s := 0.0
-var given := 0; var teth: Array = []; var calls: Array = []; var wreck := 0; var wreckt := 0.0; var wrecks := 0; var S := 1.0; var regrid := 0.0; var hgt := 0; var fallen: Array = []; var hero := 3.0; var mash: Array = []; var mashn := 0; var masht := 0.0; var mrun := 0; var coat := 0.0; var huds: Array = []; var hudt := 3.0; var aim := Vector3(); var aimn := 0; var aimt := 0.0; var gush: Array = []; var labor := 0.0; var birth := 0.0; var born := ""; var ex := 0; var r0 := 0.5; var wscale := 1.0; var want: Array = []; var gi := 0; var gsum := 0.0; var rdy := 0.0; var taste := ""; var skn := 0; var rings: Array = []; var gain := 0.0; var gaint := 0.0; var rush := false; var limbs := 0; var lgot := 0; var lpop := 0.0; var frn := 0; var mad := 0.0; var surge := 0.0; var lastbz := 0; var lead := Vector3(); var pops_left := 0; var win: Array = []; var calm := 0; var nbar := 0.0; var limu := 0.0; var hz := 60.0; var top3d := 1.0; var capped := false; var stride_r: Array = []; var stride_w: Array = []; var lastst := 0.0; var lens: Array = []; var fmesh: PlaneMesh; var pin: Array = []; var pinm: Array = []; var laugh := 0.0; var lcd := 2.0; var stamps: Texture2D = load("res://tex/stamps.png")
+var given := 0; var teth: Array = []; var feed: Array = []; var calls: Array = []; var wreck := 0; var wreckt := 0.0; var wrecks := 0; var S := 1.0; var regrid := 0.0; var hgt := 0; var fallen: Array = []; var hero := 3.0; var mash: Array = []; var mashn := 0; var masht := 0.0; var mrun := 0; var coat := 0.0; var huds: Array = []; var hudt := 3.0; var aim := Vector3(); var aimn := 0; var aimt := 0.0; var gush: Array = []; var labor := 0.0; var birth := 0.0; var born := ""; var ex := 0; var r0 := 0.5; var wscale := 1.0; var want: Array = []; var gi := 0; var gsum := 0.0; var rdy := 0.0; var taste := ""; var skn := 0; var rings: Array = []; var gain := 0.0; var gaint := 0.0; var rush := false; var limbs := 0; var lgot := 0; var lpop := 0.0; var frn := 0; var mad := 0.0; var surge := 0.0; var lastbz := 0; var lead := Vector3(); var pops_left := 0; var win: Array = []; var calm := 0; var nbar := 0.0; var limu := 0.0; var hz := 60.0; var top3d := 1.0; var capped := false; var stride_r: Array = []; var stride_w: Array = []; var lastst := 0.0; var lens: Array = []; var fmesh: PlaneMesh; var pin: Array = []; var pinm: Array = []; var laugh := 0.0; var lcd := 2.0; var stamps: Texture2D = load("res://tex/stamps.png")
 var save := {"kg": 0.0, "tot": 0.0, "lv": {}, "runs": 0, "best": 0.0, "ate": 0}
 var rs := RenderingServer; var cam: Camera3D; var key: SpotLight3D; var spots: Array = []; var cones: Array = []; var blood: BloodLayer; var sfx: Sfx; var web: Web; var hud: Control; var env: Environment
 var pm: Array = []; var pbuf: Array = []; var pcnt := PackedInt32Array(); var heap: MeshInstance3D; var hm: ShaderMaterial; var mm := {}; var mbuf := {}; var tm_arm: ShaderMaterial; var tm_gut: ShaderMaterial
@@ -155,7 +155,7 @@ func ui():
 # ---------------------------------------------------------------- a run
 func start():
 	if labor > 0: deliver()
-	birth = 0.0; labor = 0.0; enter(); title = 2.6; mode = "run"; web.visible = false; blood.wipe = true; ps.clear(); gibs.clear(); arms.clear(); ropes.clear(); pools.clear(); shards.clear(); trail.clear(); dn = 0; tt = 0; panic = false; lmax = 26.0 + 4 * lv("heart"); life = lmax; pos = Vector3(0, 0, [2.6, 6.0, 5.0, 7.5, 6.5, 0.0][pi]); look = pos; vel = Vector3(); mass = [0.45, 0.7, 1.0, 1.6, 2.4, 1.6][pi]; R = 0.5 * pow(mass, 0.44); Rv = R; trophies = 0; Q = Basis(); wob = 0; bile = 0; kills = 0; kg = 0; combo = 0; comt = 0; chain = 0; chaint = 0; ending = 0; fin = false; spawn = 0; tier = 0; given = 0; teth.clear(); calls.clear(); wreck = 0; wrecks = 0; S = 1.0; hgt = 0; fallen.clear(); hero = 3.0; mash.clear(); mashn = 0; mrun = 0; coat = 0.0; huds.clear(); hudt = 3.0; aimn = 0; gush.clear(); r0 = R; taste = ""; skn = 0; rings.clear(); gain = 0.0; rush = false; goals(); limbs = 0; lgot = 0; frn = 0; mad = 0.0; surge = 0.0; lead = Vector3(); bonus = 0; trophies = 0; tong.t = -1.0; tong.cd = 3.0; cdist = 8.0; drag = Vector2(); pops.clear(); lens.clear(); heap.visible = true; cam.v_offset = 0
+	birth = 0.0; labor = 0.0; enter(); title = 2.6; mode = "run"; web.visible = false; blood.wipe = true; ps.clear(); gibs.clear(); arms.clear(); ropes.clear(); pools.clear(); shards.clear(); trail.clear(); dn = 0; tt = 0; panic = false; lmax = 26.0 + 4 * lv("heart"); life = lmax; pos = Vector3(0, 0, [2.6, 6.0, 5.0, 7.5, 6.5, 0.0][pi]); look = pos; vel = Vector3(); mass = [0.45, 0.7, 1.0, 1.6, 2.4, 1.6][pi]; R = 0.5 * pow(mass, 0.44); Rv = R; trophies = 0; Q = Basis(); wob = 0; bile = 0; kills = 0; kg = 0; combo = 0; comt = 0; chain = 0; chaint = 0; ending = 0; fin = false; spawn = 0; tier = 0; given = 0; teth.clear(); feed.clear(); calls.clear(); wreck = 0; wrecks = 0; S = 1.0; hgt = 0; fallen.clear(); hero = 3.0; mash.clear(); mashn = 0; mrun = 0; coat = 0.0; huds.clear(); hudt = 3.0; aimn = 0; gush.clear(); r0 = R; taste = ""; skn = 0; rings.clear(); gain = 0.0; rush = false; goals(); limbs = 0; lgot = 0; frn = 0; mad = 0.0; surge = 0.0; lead = Vector3(); bonus = 0; trophies = 0; tong.t = -1.0; tong.cd = 3.0; cdist = 8.0; drag = Vector2(); pops.clear(); lens.clear(); heap.visible = true; cam.v_offset = 0
 	for i in 14: bumps[i] = Vector4(0, 1, 0, 0)
 	for i in 1 + lv("arms"): var a = Arm.new(); a.ph = randf() * 9; a.cd = randf() * 0.3; a.tip = pos + Vector3(0, 1, 0); arms.append(a)
 	for i in int(pack() * 0.9): person(false)
@@ -205,10 +205,21 @@ func deliver():
 	if stg > os: worse()
 	elif randf() < 0.5: sfx.play("giggle", -1, 0.9); laugh = 1.2
 func bump(d: Vector3, a: float): var l = Q.inverse() * d; bi = (bi + 1) % 14; bumps[bi] = Vector4(l.x, l.y, l.z, a)
+const WHO = {"medf": "Nurse", "medm": "Paramedic", "doc": "Doctor", "soldier": "Soldier", "cop": "Cop", "guard": "Guard", "worker": "Builder", "chef": "Chef", "suit": "Suit", "party": "Party girl", "blonde": "Blonde", "jacket": "Biker", "denim": "Denim guy", "hoodie": "Hoodie", "tee": "Tough guy", "vest": "Tourist", "shopper": "Shopper", "car": "Car", "taxi": "Taxi", "police": "Cop car", "tower": "Building", "slot": "Slot machine", "bin": "Trash can", "cart": "Food cart", "tank": "Lab tank", "roulette": "Roulette", "table": "Card table", "seat": "Bench", "bench": "Lab bench", "rack": "Server"}
+func xl(n: float) -> int: return int(log(1.0 + n / 12.0) / log(1.7)) # level for a running count
+func tally(k: String, n := 1) -> float: # everything you eat is counted for good, and each level makes that kind worth 5% more
+	if not save.has("xp"): save.xp = {}
+	var was = float(save.xp.get(k, 0)); var now = was + n; save.xp[k] = now; var l = xl(now)
+	if l > xl(was): note("%s level %d" % [WHO.get(k, k.capitalize()), l], 1.5, pos, 28); sfx.play("limb", 3, 0.8 + minf(0.4, l * 0.04)); sfx.play("tick", 1, 1.0); buzz(25)
+	var row = null; for f in feed: if f[0] == k: row = f
+	if row: row[1] = 3.0; row[2] = 1.0; row[3] += n
+	else:
+		feed.push_front([k, 3.0, 1.0, n]); if feed.size() > 4: feed.pop_back()
+	return 1.0 + 0.05 * l
 func mult() -> float: return (1.0 + minf(3.0, combo * 0.006)) * (2.0 if mad > 0 else 1.0) * (1.0 + 0.35 * ex) * (1.0 + 0.25 * stg)
 func eat(p: P, k := 1.0):
 	kills += maxi(1, int(S * 0.7)) if pi == 5 else 1; combo += 1; if skn < SK.size() and combo >= SK[skn]: skn += 1; streak(skn - 1)
-	comt = 1.7; surge = minf(0.38, surge + 0.05); var v = 62.0 * Place.D[pi].w * mult() * DB.worth(lv("gut")) * k * (maxf(1.0, S * 0.7) if pi == 5 else 1.0) * (2.5 if p.vo else 1.0) * (4.0 if p.gun > 0 else 1.0) * (7.0 if p.boss else 1.0); kg += v; gain += v; mass += 0.105 * pow(1.09, lv("gut")) * k * (4.0 if p.boss else 1.0); wob = minf(1.5, wob + 0.25); bile = minf(1.0, bile + 0.048 * (1.0 + 0.3 * lv("bile")))
+	comt = 1.7; surge = minf(0.38, surge + 0.05); var v = 62.0 * Place.D[pi].w * mult() * DB.worth(lv("gut")) * k * (maxf(1.0, S * 0.7) if pi == 5 else 1.0) * (2.5 if p.vo else 1.0) * (4.0 if p.gun > 0 else 1.0) * tally(CH[p.k], maxi(1, int(S * 0.7)) if pi == 5 else 1) * (7.0 if p.boss else 1.0); kg += v; gain += v; mass += 0.105 * pow(1.09, lv("gut")) * k * (4.0 if p.boss else 1.0); wob = minf(1.5, wob + 0.25); bile = minf(1.0, bile + 0.048 * (1.0 + 0.3 * lv("bile")))
 	var n = DB.every(lv("again")); if n > 0: bonus += 1; if bonus >= n * (1.0 + 0.2 * given): bonus = 0; given += 1; life = minf(lmax, life + 1.0); note("+1 second", 0.9, Vector3(pos.x, R * 2 + 0.6, pos.z), 24)
 	if p.boss: stop = 0.05
 	var r = 0.5 * pow(mass, 0.44); var nt = int((r - 0.5) / 0.6); if nt > tier: tier = nt; spurt()
@@ -363,7 +374,7 @@ func city(dt: float): # New York shrinks round you as you grow, the way a real o
 	fallen = fallen.filter(func(t): return t[1] < 0.95)
 	if hgt < TALL.size() and size_m() > TALL[hgt][0]: note("Bigger than " + TALL[hgt][1], 2.4, Vector3(pos.x, R * 2.2 + 1.3, pos.z), 34); sfx.play("frenzy", 2, 0.75); shake = 0.7; kick = 2.0; buzz(120); hgt += 1; rings.append([pos.x, pos.z, 0.0, R + 8.0])
 func loot(q, car: bool): # breaking things pays, and pays more the longer you keep it up
-	wreck += 1; wrecks += 1; wreckt = 3.0; var v = 90.0 * Place.D[pi].w * DB.worth(lv("gut")) * mult() * maxf(0.6, minf(q.need, 6.0)) * (1.0 + 0.15 * (wreck - 1)); var jack = (q.kind == "slot" and randf() < 0.22) or (q.kind == "cart" and randf() < 0.1)
+	wreck += 1; wrecks += 1; wreckt = 3.0; var v = 90.0 * Place.D[pi].w * DB.worth(lv("gut")) * mult() * maxf(0.6, minf(q.need, 6.0)) * (1.0 + 0.15 * (wreck - 1)) * tally(q.kind); var jack = (q.kind == "slot" and randf() < 0.22) or (q.kind == "cart" and randf() < 0.1)
 	if jack: v *= 12.0; note("Jackpot", 1.8, Vector3(q.x, 2.4, q.z), 46); sfx.play("frenzy", 1, 1.0); bile = 1.0; buzz(100); if not fast: for i in 40: var a = randf() * TAU; junk.append([Vector3(q.x, 1.4, q.z), Vector3(cos(a) * randf_range(1, 6), randf_range(4, 9), sin(a) * randf_range(1, 6)), Basis(Vector3.UP, a), Vector3(0.13, 0.03, 0.13), Color(0.95, 0.62, 0.12), 0.0])
 	kg += v; gain += v; mass += 0.10 * minf(q.need, 3.0); if panic: life = minf(lmax, life + 0.35)
 	bile = minf(1.0, bile + 0.07); surge = minf(0.5, surge + 0.06)
@@ -911,6 +922,11 @@ func draw_hud():
 	var n = maxi(combo, chain); if n > 4: var s = 36 + mini(20, n / 5); tx(anton, str(n), Vector2(W / 2, top + 92 + (s - 36) * 0.5), int(s * (1.0 + 0.16 * maxf(0, comt - 1.2) * 5)), Color(1, 0.92, 0.80) if chain < 5 else Color(0.90, 0.95, 0.38), 1)
 	for p in pops: p[1] -= get_process_delta_time(); var a = clampf(p[1] * 3, 0, 1); if not cam.is_position_behind(p[2]): var q = cam.unproject_position(p[2]) / (Vector2(get_viewport().size) / hud.size if get_viewport().size.x != int(hud.size.x) else Vector2.ONE) if false else cam.unproject_position(p[2]); tx(anton, p[0], Vector2(clampf(q.x, 90, W - 90), maxf(q.y, top + 150)) - Vector2(0, (1.2 - p[1]) * 30), p[3], Color(1, 0.93, 0.82, a), 1)
 	pops = pops.filter(func(p): return p[1] > 0)
+	var fy = top + 100.0 # small running tally, top right
+	for f in feed:
+		f[1] -= get_process_delta_time(); f[2] = maxf(0.0, f[2] - get_process_delta_time() * 5.0); var a = clampf(f[1] * 2.0, 0, 1); var cn = float(save.xp.get(f[0], 0)); var l = xl(cn); var n0 = 12.0 * (pow(1.7, l) - 1.0); var n1 = 12.0 * (pow(1.7, l + 1) - 1.0)
+		tx(bold, "%s  %d" % [WHO.get(f[0], f[0].capitalize()), int(cn)], Vector2(W - 16, fy), 13 + int(3 * f[2]), Color(1, 0.92, 0.82, a), 2); hud.draw_rect(Rect2(W - 86, fy + 4, 70, 3), Color(0.12, 0.03, 0.03, 0.8 * a)); hud.draw_rect(Rect2(W - 86, fy + 4, 70 * clampf((cn - n0) / (n1 - n0), 0, 1), 3), Color(1.0, 0.66, 0.22, a).lerp(Color(1, 1, 1, a), f[2])); fy += 22.0
+	feed = feed.filter(func(f): return f[1] > 0)
 	var cy = top + 168.0
 	for i in calls.size(): var q = calls[i]; q[1] -= get_process_delta_time(); var z = int(clampf(q[2], 22, 46) * [1.0, 0.72, 0.56][i]); tx(anton, q[0], Vector2(W / 2, cy), z, Color(1, 0.94, 0.84, clampf(q[1] * 3.0, 0, 1) * [1.0, 0.8, 0.55][i]), 1); cy += z * 1.05 + 5
 	calls = calls.filter(func(q): return q[1] > 0)
