@@ -76,14 +76,15 @@ func enter(): # set up the place you are about to hunt
 	ex = 0; wscale = 1.0; pl.shell.scale = Vector3.ONE; fmesh.size = Vector2(HX, HZ) * (2.0 if pi != 5 else 5.0); if pi == 5: blood.H = 48.0; fmat.set_shader_parameter("half_size", Vector2(48, 48)); fmat.set_shader_parameter("S", 1.0); for i in 4: pl.grow_city(1.0, 0, 0, 46.0)
 	fmat.set_shader_parameter("rot", clampf((stg - 3) * 0.33, 0.0, 1.0))
 	if built == pi: return
-	built = pi; people(); var H = maxf(HX, HZ) * (1.0 + 3.0 * GROW[pi]) if pi != 5 else 48.0; blood.H = H; blood.size = Vector2i(2048, 2048) if H < 26 else (Vector2i(2560, 2560) if H < 33 else Vector2i(3072, 3072)); fmat.set_shader_parameter("half_size", Vector2(H, H)); fmat.set_shader_parameter("sc", d.sc); fmat.set_shader_parameter("dim", d.dim); fmat.set_shader_parameter("marks", pi)
+	built = pi; people(); var H = maxf(HX, HZ) * room(EXR.size()) if pi != 5 else 48.0; blood.H = H; blood.size = Vector2i(2048, 2048) if H < 26 else (Vector2i(2560, 2560) if H < 33 else Vector2i(3072, 3072)); fmat.set_shader_parameter("half_size", Vector2(H, H)); fmat.set_shader_parameter("sc", d.sc); fmat.set_shader_parameter("dim", d.dim); fmat.set_shader_parameter("marks", pi)
 	for a in [["alb", ""], ["nm", "_n"], ["ro", "_r"]]: fmat.set_shader_parameter(a[0], load("res://tex/%s%s.png" % [d.fl, a[1]]))
 	key.light_color = d.key[0]; key.light_energy = d.key[1]; env.ambient_light_energy = d.amb; env.fog_light_color = d.fog; sfx.place = pi
 	for i in 3: spots[i].light_color = d.sp[i]; spots[i].light_energy = d.se; spots[i].position = Vector3([-0.65, 0.65, 0.0][i] * HX, 8.6, [-0.5, -0.24, -0.76][i] * HZ)
 const GROW = [0.24, 0.17, 0.17, 0.17, 0.115, 0.0] # how much of the building you burst open each time
-const EXR = [0.42, 0.95, 1.6]
+const EXR = [0.42, 0.95, 1.6, 2.3, 3.0, 3.8, 4.6] # how much you have to grow for each time the place gives way
+func room(n: int) -> float: return minf(1.0 + GROW[pi] * n, 35.0 / maxf(Place.D[pi].hx, Place.D[pi].hz)) # as far as the ground goes
 func expand(): # the walls cannot hold you: the map gets bigger and a crowd pours in through the hole
-	ex += 1; var d = Place.D[pi]; var ox = HX; var oz = HZ; var f = 1.0 + GROW[pi] * ex; HX = d.hx * f; HZ = d.hz * f; ZB = -13.0 * f if pi == 2 else -HZ + 0.4; fmesh.size = Vector2(HX, HZ) * 2; shake = 0.75; kick = 2.2; wob = 3.0; stop = 0.10; lastst = 9.0; buzz(160); sfx.play("burst", 3, 0.62); sfx.play("crunch", 4, 0.6); note(["The walls gave way", "They keep coming", "Nothing holds you"][mini(ex - 1, 2)], 1.6, Vector3(pos.x, R * 2.2 + 1.2, pos.z), 34)
+	ex += 1; var d = Place.D[pi]; var ox = HX; var oz = HZ; var f = room(ex); HX = d.hx * f; HZ = d.hz * f; ZB = -13.0 * f if pi == 2 else -HZ + 0.4; fmesh.size = Vector2(HX, HZ) * 2; shake = 0.75; kick = 2.2; wob = 3.0; stop = 0.10; lastst = 9.0; buzz(160); sfx.play("burst", 3, 0.62); sfx.play("crunch", 4, 0.6); note(["The walls gave way", "They keep coming", "Nothing holds you"][mini(ex - 1, 2)] if ex != 5 else "More. More", 1.6, Vector3(pos.x, R * 2.2 + 1.2, pos.z), 34)
 	if not fast: for i in 46: var s = randi() % 3; var a = Vector3(randf_range(-ox, ox), randf_range(0.5, 4.5), -oz) if s == 2 else Vector3(ox * (1 if s else -1), randf_range(0.5, 4.5), randf_range(-oz, oz)); var z = randf_range(0.3, 1.1); junk.append([a, Vector3(-a.x * randf_range(0.1, 0.5), randf_range(1, 6), randf_range(-3, 3) + (6.0 if s == 2 else 0.0)), Basis.from_euler(a), Vector3(z, z * randf_range(0.3, 0.8), 0.25), [Color(0.30, 0.36, 0.36), Color(0.14, 0.11, 0.10), Color(0.09, 0.08, 0.09), Color(0.2, 0.03, 0.04), Color(0.42, 0.38, 0.33)][pi], 0.0])
 	while junk.size() > 150: junk.pop_front()
 	for i in int(pack() * 0.4): if ps.size() < 380: person(true)
@@ -168,7 +169,7 @@ func start():
 	if save.runs == 0: say("Drag to roll", 5.0)
 	elif save.runs == 1: say("Fill your bile, then tap to vomit", 4.0)
 	elif save.runs == 2: say("Collect limbs to go into a frenzy", 4.0)
-func pack() -> int: return mini(380, int(Place.D[pi].crowd * 1.15 * (1.0 + 0.11 * lv("musk")) * (1.0 + 0.4 * ex) * (1.0 + 0.35 * clampf(tt / 25.0, 0, 1)) * (1.5 if rush else 1.0)))
+func pack() -> int: return mini(380, int(Place.D[pi].crowd * 1.15 * (1.0 + 0.11 * lv("musk")) * (1.0 + 0.4 * mini(ex, 6)) * (1.0 + 0.35 * clampf(tt / 25.0, 0, 1)) * (1.5 if rush else 1.0)))
 func say(s: String, t := 3.0): hint = s; hintt = t
 func person(edge: bool):
 	var p = P.new(); for i in 18:
@@ -578,10 +579,11 @@ func sim(dt: float):
 		var n = pack(); spawn = (3.0 if rush else [13.0, 9.0, 8.0, 7.5, 7.5, 7.0][pi]) / n if panic else 1.0; var c = 0
 		for p in ps: if p.st < LIVE: c += 1
 		if c < n: person(true)
+		if panic and c < n * 0.6: spawn *= 0.3 # eat faster than they come and they come faster: never an empty room
 	laugh = maxf(0.0, laugh - dt); lcd -= dt
 	if panic and ending <= 0 and lcd <= 0 and combo > 5: lcd = randf_range(5.0, 10.0); laugh = 1.0; sfx.play("giggle", -2, clampf(1.2 - R * 0.1, 0.7, 1.2))
 	if pi == 5: city(dt)
-	elif ex < 3 and R > r0 + EXR[ex] and ending <= 0: expand()
+	elif ex < EXR.size() and R > r0 + EXR[ex] and ending <= 0: expand()
 	if panic and not rush and life < 7.0 and mad <= 0 and ending <= 0: rush = true; note("Stampede", 1.6, Vector3(pos.x, R * 2.2 + 0.9, pos.z), 40); sfx.play("scream", 2); shake = maxf(shake, 0.4)
 	if rush: for i in 3: var p = ps[randi() % ps.size()] if ps.size() else null; if p and p.st == FLEE and randf() < dt * 20: p.tx = clampf(pos.x + randf_range(-3, 3), -HX + 1.4, HX - 1.4); p.tz = clampf(pos.z + randf_range(-3, 3), ZB + 0.6, HZ - 1.4); p.t = 2.5
 	wscale = lerpf(wscale, HX / Place.D[pi].hx, 1.0 - exp(-9 * dt)); pl.shell.scale = Vector3(wscale, 1, wscale); hunger(); rdy = maxf(0.0, rdy - dt); gaint -= dt
