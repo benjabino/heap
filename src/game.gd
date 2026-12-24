@@ -479,8 +479,25 @@ func burstp(p: P):
 			best.vo = best.vo or p.vo; infect(best, p.gen - 1, 0.04 + 0.05 * z); best.bl = 0.4; if teth.size() < 26: teth.append([at, best, 0.0]); spray(Vector3(best.x, 1.1, best.z), 7, 1.6)
 		sfx.play("squelch", minf(3, chain * 0.15 - 2), 0.62 + minf(0.5, chain * 0.014))
 	if lv("shard") > 0 and shards.size() < 52: for i in 3 + 2 * lv("shard"): var a = randf() * TAU; shards.append([at, Vector3(cos(a), randf_range(-0.05, 0.12), sin(a)), 0.0, 0])
+const SPIT = 0.35; const PARRY = 0.5 # bile a spit costs, and how late you have to leave it
+func aimed(p: P) -> bool: # would this shot hit you if it went off now
+	if p.gun == 0 or p.take <= 0 or p.st != FLEE: return false
+	if p.gun == 2: return Vector2(pos.x - p.gx, pos.z - p.gz).length() < 1.9 + R * 0.85
+	var to = Vector2(pos.x - p.x, pos.z - p.z); var f = to.x * p.gx + to.y * p.gz; return f > 0 and f < 15.0 + R and absf(to.x * p.gz - to.y * p.gx) < R * 0.75 + 0.2
+func parry(p: P): # left it to the last moment: the shot drowns and goes home
+	var bomb = p.gun == 2; var to = Vector3(p.x - pos.x, 0, p.z - pos.z); p.take = 0; p.vo = true; var rr = 1.9 + R * 0.35
+	if not fast: for i in 70: var tf = randf_range(0.22, 0.36); var e = to + Vector3(randf_range(-0.5, 0.5), 0, randf_range(-0.5, 0.5)); drop(pos + Vector3(0, R * 1.2, 0), Vector3(e.x / tf, 6.0 * tf + (1.0 - R * 1.2) / tf, e.z / tf), randf_range(0.03, 0.09), 1)
+	if bomb:
+		rings.append([p.x, p.z, 0.0, rr]); sfx.play("burst", 0, 1.1)
+		for q in ps: if q != p and q.st < LIVE and not q.boss and Vector2(q.x - p.x, q.z - p.z).length() < rr: infect(q, 1, 0.2 + randf() * 0.1)
+	infect(p, 1, 0.2); life = minf(lmax, life + 1.0); note("Spat it back  +1 sec", 1.4, pos, 34); stop = 0.08; lastst = 9.0; kick = 1.2; shake = maxf(shake, 0.4); wob = 2.4; buzz(90)
 func vomit():
-	if bile < 1.0 or ending > 0 or fin or mode != "run": return
+	if ending > 0 or fin or mode != "run": return
+	var th = ps.filter(aimed) if mad <= 0 else []
+	if bile >= SPIT: for p in th: if p.take <= PARRY: parry(p)
+	if bile < 1.0:
+		if th.size() and bile >= SPIT: bile -= SPIT; sfx.play("vomit", 1, 1.3); splat(pos.x, pos.z, R + 1.2, 4 + randi() % 4, -99.0, 1.0, true) # too early and the bile is wasted
+		return
 	bile = 0; fear(); hintt = 0; stop = 0.05; wob = 2.8; if aimn > 0: gush.append([aim.x, aim.z, 0.42])
 	var jet = aim - pos if aimn > 0 else Vector3(); var from = pos + Vector3(0, R * 1.3, 0); if aimn > 0 and not fast: for i in 170: var tf = randf_range(0.36, 0.56); var e = jet + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * blast() * 0.7; drop(from, Vector3(e.x / tf, 6.0 * tf - from.y / tf, e.z / tf), randf_range(0.03, 0.10), 1 if randf() < 0.85 else 0)
 	shake = 0.4; kick = 1.2; sfx.play("vomit", 3); buzz(70); var r = R * 1.3 + 2.9 + 0.4 * lv("bile"); var got := 0
@@ -957,7 +974,7 @@ func draw_hud():
 	var cy = top + 200.0
 	for i in calls.size(): var q = calls[i]; q[1] -= get_process_delta_time(); var z = int(clampf(q[2], 22, 46) * [1.0, 0.72, 0.56][i]); tx(anton, q[0], Vector2(W / 2, cy), z, Color(1, 0.94, 0.84, clampf(q[1] * 3.0, 0, 1) * [1.0, 0.8, 0.55][i]), 1); cy += z * 1.05 + 5
 	calls = calls.filter(func(q): return q[1] > 0)
-	var bw = minf(W * 0.62, 280); var br = Rect2((W - bw) / 2, H - 82, bw, 44); var full = bile >= 1; hud.draw_rect(br, Color(0.06, 0.07, 0.02, 0.85)); hud.draw_rect(Rect2(br.position, Vector2(bw * bile, 44)), Color(0.72, 0.80, 0.14).lerp(Color.WHITE, 0.18 + 0.18 * sin(tt * 9)) if full else Color(0.44, 0.49, 0.10)); hud.draw_rect(br, Color(0.90, 0.95, 0.45) if full else Color(0.30, 0.34, 0.12), false, 2); tx(anton, ("Vomit on %d" % aimn if aimn > 3 else "Tap to vomit") if full else "Bile", br.get_center() + Vector2(0, 8), 21, Color(0.10, 0.11, 0.02) if full else Color(0.85, 0.88, 0.62), 1, false)
+	var bw = minf(W * 0.62, 280); var br = Rect2((W - bw) / 2, H - 82, bw, 44); var now = bile >= SPIT and mad <= 0 and ending <= 0 and ps.any(func(p): return p.take <= PARRY and aimed(p)); var full = bile >= 1 or now; hud.draw_rect(br, Color(0.06, 0.07, 0.02, 0.85)); hud.draw_rect(Rect2(br.position, Vector2(bw * (1.0 if now else bile), 44)), Color(1.0, 0.95, 0.45) if now else Color(0.72, 0.80, 0.14).lerp(Color.WHITE, 0.18 + 0.18 * sin(tt * 9)) if full else Color(0.44, 0.49, 0.10)); hud.draw_rect(br, Color(0.90, 0.95, 0.45) if full else Color(0.30, 0.34, 0.12), false, 2); tx(anton, "Vomit now!" if now else (("Vomit on %d" % aimn if aimn > 3 else "Tap to vomit") if full else "Bile"), br.get_center() + Vector2(0, 8), 21, Color(0.10, 0.11, 0.02) if full else Color(0.85, 0.88, 0.62), 1, false)
 	if title > 0: title -= get_process_delta_time(); tx(anton, Place.D[pi].n, Vector2(W / 2, H * 0.27), 46, Color(1, 0.93, 0.84, clampf(title, 0, 1)), 1); if blv() > 0: tx(bold, "Body level %d: %d%% bigger" % [blv0, roundi((pow(1.0 + 0.04 * blv0, 0.44) - 1.0) * 100)], Vector2(W / 2, H * 0.27 + 30), 20, Color(1, 0.75, 0.35, clampf(title, 0, 1)), 1)
 	var ly = br.position.y - 30; var lw = bw; var lx = br.position.x; var fz = mad > 0; var lu = clampf(mad / (5.0 + lv("frenzy")), 0, 1) if fz else clampf(limbs / float(fneed()), 0, 1); limu = lerpf(limu, lu, 0.25)
 	hud.draw_rect(Rect2(lx, ly, lw, 20), Color(0.09, 0.015, 0.02, 0.85)); hud.draw_rect(Rect2(lx, ly, lw * limu, 20), Color(1.0, 0.24, 0.10).lerp(Color(1, 0.8, 0.5), 0.5 + 0.5 * sin(tt * 22)) if fz else Color(0.62, 0.07, 0.06).lerp(Color(1, 0.6, 0.45), lpop)); hud.draw_rect(Rect2(lx, ly, lw, 20), Color(0.85, 0.35, 0.28) if limu > 0.8 or fz else Color(0.40, 0.12, 0.10), false, 2)
