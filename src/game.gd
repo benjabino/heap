@@ -83,6 +83,13 @@ func enter(): # set up the place you are about to hunt
 const GROW = [0.24, 0.17, 0.17, 0.17, 0.115, 0.0] # how much of the building you burst open each time
 const EXR = [0.42, 0.95, 1.6, 2.3, 3.0, 3.8, 4.6] # how much you have to grow for each time the place gives way
 func room(n: int) -> float: return minf(1.0 + GROW[pi] * n, 35.0 / maxf(Place.D[pi].hx, Place.D[pi].hz)) # as far as the ground goes
+const OUTGROWN = [2.8, 4.2, 5.2, 6.2] # this big, and the place has nothing left for you
+var home := 0
+func onward(): # too big for here: smash straight through into the next place, same body, same run
+	pi += 1; ps.clear(); gibs.clear(); ropes.clear(); teth.clear(); pools.clear(); shards.clear(); trail.clear(); mash.clear(); mashn = 0; gush.clear(); rings.clear(); aimn = 0; dn = 0; tong.t = -1.0; tong.got = []
+	for a in arms: a.p = null; a.mate = null; a.m = 0; a.cd = 0.3
+	enter(); blood.wipe = true; r0 = R; rush = false; life = minf(lmax, life + 6.0); pos = Vector3(0, 0, 4); look = pos; vel = Vector3(); spawn = 0.0; for i in int(pack() * 0.9): person(false)
+	note("You burst into " + Place.D[pi].n.to_lower() + "  +6 sec", 2.4, pos, 36); flash = 1.0; shake = 0.9; kick = 2.4; wob = 3.5; onlens(6); sfx.play("burst", 4, 0.7); sfx.play("scream", 2); buzz(220)
 func expand(): # the walls cannot hold you: the map gets bigger and a crowd pours in through the hole
 	ex += 1; var d = Place.D[pi]; var ox = HX; var oz = HZ; var f = room(ex); HX = d.hx * f; HZ = d.hz * f; ZB = -13.0 * f if pi == 2 else -HZ + 0.4; fmesh.size = Vector2(HX, HZ) * 2; shake = 0.75; kick = 2.2; wob = 3.0; stop = 0.10; lastst = 9.0; buzz(160); sfx.play("burst", 3, 0.62); sfx.play("crunch", 4, 0.6); note(["The walls gave way", "They keep coming", "Nothing holds you"][mini(ex - 1, 2)] if ex != 5 else "More. More", 1.6, Vector3(pos.x, R * 2.2 + 1.2, pos.z), 34)
 	if not fast: for i in 46: var s = randi() % 3; var a = Vector3(randf_range(-ox, ox), randf_range(0.5, 4.5), -oz) if s == 2 else Vector3(ox * (1 if s else -1), randf_range(0.5, 4.5), randf_range(-oz, oz)); var z = randf_range(0.3, 1.1); junk.append([a, Vector3(-a.x * randf_range(0.1, 0.5), randf_range(1, 6), randf_range(-3, 3) + (6.0 if s == 2 else 0.0)), Basis.from_euler(a), Vector3(z, z * randf_range(0.3, 0.8), 0.25), [Color(0.30, 0.36, 0.36), Color(0.14, 0.11, 0.10), Color(0.09, 0.08, 0.09), Color(0.2, 0.03, 0.04), Color(0.42, 0.38, 0.33)][pi], 0.0])
@@ -162,7 +169,7 @@ func grown() -> float: return pow(1.0 + 0.04 * blv(), 0.44) # how much bigger yo
 var blv0 := 0
 func start():
 	if labor > 0: deliver()
-	birth = 0.0; labor = 0.0; enter(); title = 2.6; mode = "run"; web.visible = false; blood.wipe = true; ps.clear(); gibs.clear(); arms.clear(); ropes.clear(); pools.clear(); shards.clear(); trail.clear(); dn = 0; tt = 0; panic = false; lmax = 26.0 + 4 * lv("heart"); life = lmax; pos = Vector3(0, 0, [2.6, 6.0, 5.0, 7.5, 6.5, 0.0][pi]); look = pos; vel = Vector3(); mass = [0.45, 0.7, 1.0, 1.6, 2.4, 1.6][pi]; var rb0 = 0.5 * pow(mass, 0.44); mass *= 1.0 + 0.04 * blv(); blv0 = blv(); R = 0.5 * pow(mass, 0.44); Rv = R; trophies = 0; Q = Basis(); wob = 0; bile = 0; kills = 0; kg = 0; combo = 0; comt = 0; chain = 0; chaint = 0; ending = 0; fin = false; spawn = 0; tier = 0; given = 0; teth.clear(); feed.clear(); fly.clear(); pkn = 0; calls.clear(); wreck = 0; wrecks = 0; S = 1.0; hgt = 0; fallen.clear(); hero = 3.0; mash.clear(); mashn = 0; mrun = 0; coat = 0.0; huds.clear(); hudt = 3.0; aimn = 0; gush.clear(); r0 = (R + rb0) * 0.5; taste = ""; skn = 0; rings.clear(); gain = 0.0; rush = false; goals(); limbs = 0; lgot = 0; frn = 0; mad = 0.0; surge = 0.0; lead = Vector3(); bonus = 0; trophies = 0; tong.t = -1.0; tong.cd = 3.0; cdist = 8.0; drag = Vector2(); pops.clear(); lens.clear(); heap.visible = true; cam.v_offset = 0
+	birth = 0.0; labor = 0.0; home = pi; enter(); title = 2.6; mode = "run"; web.visible = false; blood.wipe = true; ps.clear(); gibs.clear(); arms.clear(); ropes.clear(); pools.clear(); shards.clear(); trail.clear(); dn = 0; tt = 0; panic = false; lmax = 26.0 + 4 * lv("heart"); life = lmax; pos = Vector3(0, 0, [2.6, 6.0, 5.0, 7.5, 6.5, 0.0][pi]); look = pos; vel = Vector3(); mass = [0.45, 0.7, 1.0, 1.6, 2.4, 1.6][pi]; var rb0 = 0.5 * pow(mass, 0.44); mass *= 1.0 + 0.04 * blv(); blv0 = blv(); R = 0.5 * pow(mass, 0.44); Rv = R; trophies = 0; Q = Basis(); wob = 0; bile = 0; kills = 0; kg = 0; combo = 0; comt = 0; chain = 0; chaint = 0; ending = 0; fin = false; spawn = 0; tier = 0; given = 0; teth.clear(); feed.clear(); fly.clear(); pkn = 0; calls.clear(); wreck = 0; wrecks = 0; S = 1.0; hgt = 0; fallen.clear(); hero = 3.0; mash.clear(); mashn = 0; mrun = 0; coat = 0.0; huds.clear(); hudt = 3.0; aimn = 0; gush.clear(); r0 = (R + rb0) * 0.5; taste = ""; skn = 0; rings.clear(); gain = 0.0; rush = false; goals(); limbs = 0; lgot = 0; frn = 0; mad = 0.0; surge = 0.0; lead = Vector3(); bonus = 0; trophies = 0; tong.t = -1.0; tong.cd = 3.0; cdist = 8.0; drag = Vector2(); pops.clear(); lens.clear(); heap.visible = true; cam.v_offset = 0
 	for i in 14: bumps[i] = Vector4(0, 1, 0, 0)
 	for i in 1 + lv("arms"): var a = Arm.new(); a.ph = randf() * 9; a.cd = randf() * 0.3; a.tip = pos + Vector3(0, 1, 0); arms.append(a)
 	for i in int(pack() * 0.9): person(false)
@@ -530,7 +537,7 @@ func burst():
 	tong.t = -1.0
 func finish():
 	fin = true; save.runs += 1; save.kg += kg; save.tot += kg; save.ate += kills; var best = kg > save.best; save.best = maxf(save.best, kg); store(); if fast: return
-	mode = "den"; labor = 0.0; birth = 0.0; junk.clear(); lens.clear(); ps.clear(); gibs.clear(); ropes.clear(); shards.clear(); pos = Vector3(0, 0, 3); R = 1.25; Rv = 0.2; R *= minf(1.3, grown()); vel = Vector3(); wob = 2; heap.visible = true; dn = 0; blood.wipe = true; junk.clear(); for q in pl.props: q.n.visible = Vector2(q.x, q.z - 3).length() > 4.6 + q.r
+	pi = home; mode = "den"; labor = 0.0; birth = 0.0; junk.clear(); lens.clear(); ps.clear(); gibs.clear(); ropes.clear(); shards.clear(); pos = Vector3(0, 0, 3); R = 1.25; Rv = 0.2; R *= minf(1.3, grown()); vel = Vector3(); wob = 2; heap.visible = true; dn = 0; blood.wipe = true; junk.clear(); for q in pl.props: q.n.visible = Vector2(q.x, q.z - 3).length() > 4.6 + q.r
 	web.show_up("%d people, %d limbs, %d wrecked.  +%s%s" % [kills, lgot, wrecks, DB.fmt(kg), ". A new record" if best and save.runs > 1 else ""])
 	if blv() > blv0: web.note = "Body level %d. You now start %d%% bigger, for good.  +%s" % [blv(), roundi((grown() - 1.0) * 100), DB.fmt(kg)]
 # ---------------------------------------------------------------- the loop
@@ -582,6 +589,7 @@ func sim(dt: float):
 		if panic and c < n * 0.6: spawn *= 0.3 # eat faster than they come and they come faster: never an empty room
 	laugh = maxf(0.0, laugh - dt); lcd -= dt
 	if panic and ending <= 0 and lcd <= 0 and combo > 5: lcd = randf_range(5.0, 10.0); laugh = 1.0; sfx.play("giggle", -2, clampf(1.2 - R * 0.1, 0.7, 1.2))
+	if pi < 4 and ex >= 3 and R > OUTGROWN[pi] and ending <= 0: onward(); return
 	if pi == 5: city(dt)
 	elif ex < EXR.size() and R > r0 + EXR[ex] and ending <= 0: expand()
 	if panic and not rush and life < 7.0 and mad <= 0 and ending <= 0: rush = true; note("Stampede", 1.6, Vector3(pos.x, R * 2.2 + 0.9, pos.z), 40); sfx.play("scream", 2); shake = maxf(shake, 0.4)
