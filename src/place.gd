@@ -8,7 +8,7 @@ const D = [
 	{"n": "The casino", "go": "Hunt the casino", "hx": 19.0, "hz": 19.0, "crowd": 105, "w": 8.0, "c": 2.5e10, "fl": "casino", "sc": 0.16, "dim": 0.85, "cast": ["suit", "party", "blonde", "suit", "chef", "party", "jacket"], "boss": "guard", "key": [Color(1.0, 0.86, 0.66), 26.0], "amb": 0.8, "fog": Color(0.05, 0.025, 0.015), "sp": [Color(1, 0.55, 0.12), Color(1, 0.12, 0.5), Color(0.3, 0.2, 1)], "se": 26.0},
 	{"n": "The mega mall", "go": "Hunt the mega mall", "hx": 26.0, "hz": 26.0, "crowd": 170, "w": 16.0, "c": 6.0e11, "fl": "mall", "sc": 0.13, "dim": 0.62, "cast": ["shopper", "vest", "tee", "jacket", "denim", "hoodie", "blonde", "chef", "worker", "suit", "party"], "boss": "guard", "key": [Color(1.0, 0.97, 0.93), 25.0], "amb": 0.85, "fog": Color(0.04, 0.035, 0.035), "sp": [Color(0.4, 0.75, 1), Color(1, 0.3, 0.6), Color(1, 0.8, 0.3)], "se": 20.0},
 	{"n": "New York", "go": "Hunt New York", "hx": 34.0, "hz": 34.0, "crowd": 200, "w": 40.0, "c": 7.0e12, "fl": "city", "sc": 0.20, "dim": 1.0, "cast": ["denim", "worker", "suit", "shopper", "jacket", "hoodie", "vest", "tee"], "boss": "cop", "key": [Color(1.0, 0.90, 0.78), 30.0], "amb": 0.95, "fog": Color(0.05, 0.05, 0.075), "sp": [Color(1, 0.07, 0.07), Color(0.1, 0.25, 1), Color(1, 0.55, 0.2)], "se": 30.0}]
-var shell := Node3D.new(); var i := 0; var props: Array = []; var solid: StandardMaterial3D; var lit: StandardMaterial3D; var ghost: StandardMaterial3D; var kits := {}
+var shell := Node3D.new(); var i := 0; var props: Array = []; var solid: ShaderMaterial; var lit: StandardMaterial3D; var ghost: StandardMaterial3D; var kits := {}
 class Prop:
 	var n: Node3D; var x := 0.0; var z := 0.0; var r := 0.6; var need := 0.9; var cols: Array = []; var kind := ""; var h := 1.0; var ghost := false; var ppl := 0; var fall := -1.0; var cell := ""
 # kind: [radius, body size needed to smash it, height, weight]
@@ -127,9 +127,9 @@ func build(j: int):
 	props.clear(); var d = D[i]; var hx: float = d.hx; var hz: float = d.hz; var R = RandomNumberGenerator.new(); R.seed = 77 + i
 	if not solid:
 		ghost = StandardMaterial3D.new(); ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ghost.albedo_color = Color(0.16, 0.15, 0.17, 0.30); ghost.vertex_color_use_as_albedo = true; ghost.roughness = 0.4
-		solid = StandardMaterial3D.new(); solid.vertex_color_use_as_albedo = true; solid.roughness = 0.34; solid.metallic_specular = 0.6; lit = StandardMaterial3D.new(); lit.vertex_color_use_as_albedo = true; lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		solid = ShaderMaterial.new(); solid.shader = load("res://src/wall.gdshader"); solid.set_shader_parameter("fleshh", load("res://tex/flesh_h.png")); lit = StandardMaterial3D.new(); lit.vertex_color_use_as_albedo = true; lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var W = SurfaceTool.new(); W.begin(Mesh.PRIMITIVE_TRIANGLES); var G = SurfaceTool.new(); G.begin(Mesh.PRIMITIVE_TRIANGLES); var T = func(x, y, z): return Transform3D(Basis(), Vector3(x, y, z))
-	var wc = [Color(0.30, 0.36, 0.36), Color(0.10, 0.08, 0.075), Color(0.05, 0.042, 0.046), Color(0.13, 0.015, 0.025), Color(0.42, 0.38, 0.33), Color(0.1, 0.1, 0.1)][i]
+	var wc = [Color(0.17, 0.19, 0.145), Color(0.10, 0.08, 0.075), Color(0.05, 0.042, 0.046), Color(0.13, 0.015, 0.025), Color(0.42, 0.38, 0.33), Color(0.1, 0.1, 0.1)][i]
 	if i == 5: rbox(W, Vector3(0.1, 0.1, 0.1), 0.01, T.call(0, -5, 0), wc); rbox(G, Vector3(0.1, 0.1, 0.1), 0.01, T.call(0, -5, 0), wc)
 	else: rbox(W, Vector3(hx * 2 + 1, 6, 0.5), 0.05, T.call(0, 3, -hz - 0.25), wc); for s in [-1, 1]: rbox(W, Vector3(0.5, 6, hz * 2), 0.05, T.call(s * (hx + 0.25), 3, 0), wc)
 	match i:

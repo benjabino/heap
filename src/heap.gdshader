@@ -2,7 +2,7 @@ shader_type spatial;
 vec4 lin(vec4 c) { return vec4(pow(c.rgb, vec3(2.2)), c.a); } // colour maps are decoded here so every GPU agrees
 uniform sampler2D flesh : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D fleshn : filter_linear_mipmap, repeat_enable; uniform sampler2D fleshh : filter_linear_mipmap, repeat_enable;
 uniform float R = 0.5; uniform float wob = 0.0; uniform float tm = 0.0; uniform mat3 q; uniform vec3 vel; uniform vec4 bump[14]; uniform float gorge = 0.0; uniform float coat = 0.0;
-varying vec3 vd; varying vec3 no; varying float bl;
+varying vec3 vd; varying vec3 no; varying float bl; varying vec4 tis;
 float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 vec3 surf(vec3 d) {
@@ -15,6 +15,7 @@ void vertex() {
 	vec3 d = normalize(VERTEX); vec3 a = abs(d.y) < 0.9 ? vec3(0, 1, 0) : vec3(1, 0, 0); vec3 t1 = normalize(cross(d, a)), t2 = cross(d, t1);
 	vec3 p = surf(d), pa = surf(normalize(d + t1 * 0.03)), pb = surf(normalize(d + t2 * 0.03)); vec3 n = normalize(cross(pa - p, pb - p)); if (dot(n, d) < 0.0) { n = -n; }
 	bl = 0.0; vec3 k = q * d; for (int i = 0; i < 14; i++) { bl += max(0.0, bump[i].w) * exp((dot(k, bump[i].xyz) - 1.0) * 12.0); }
+	tis = vec4(n3(k * 1.9 + 7.0), n3(k * 2.6 + 19.0), n3(k * 2.2 + 41.0), n3(k * 1.5 + 63.0)); // which part of whom is showing here
 	vd = k; no = q * n; VERTEX = p; NORMAL = n;
 }
 void fragment() {
@@ -28,5 +29,10 @@ void fragment() {
 	c = mix(vec3(dot(c, vec3(0.45, 0.4, 0.15))), c, 1.05) * vec3(0.90, 0.50, 0.54); if (coat > 0.02) { // crushed people: rags, skin and pulp packed into the meat
 		vec3 q0 = vd * 5.0 + 0.6 * h; vec3 id = floor(q0); float a = h3(id + 3.1); float b0 = h3(id + 11.7); vec3 rag = a < 0.3 ? vec3(0.05, 0.09, 0.24) : (a < 0.5 ? vec3(0.50, 0.46, 0.42) : (a < 0.75 ? vec3(0.62, 0.33, 0.23) : vec3(0.045, 0.04, 0.045)));
 		float on = step(1.0 - coat * 0.72, b0) * smoothstep(0.30, 0.50, h.r + 0.25 * d.x); c = mix(c, mix(rag, vec3(0.22, 0.006, 0.01), 0.45 * h.g + 0.2), on); }
-	ALBEDO = max(c, vec3(0.0)); ROUGHNESS = clamp(h.g * 0.75, 0.05, 1.0); SPECULAR = 0.6; CLEARCOAT = 0.65; CLEARCOAT_ROUGHNESS = 0.09; BACKLIGHT = vec3(0.30, 0.035, 0.025); RIM = 0.35; RIM_TINT = 0.8;
+	float ed = (h.r - 0.47) * 0.45; float skn = smoothstep(0.60, 0.64, tis.x + ed); float fatt = smoothstep(0.61, 0.66, tis.y + ed); float gutt = smoothstep(0.60, 0.65, tis.z + ed * 0.5); float org = smoothstep(0.64, 0.70, tis.w + ed);
+	vec3 bruise = mix(vec3(0.36, 0.235, 0.18), vec3(0.13, 0.055, 0.095), smoothstep(0.40, 0.62, h.g + 0.2 * h.b)); bruise = mix(bruise, vec3(0.20, 0.20, 0.09), smoothstep(0.55, 0.75, tis.w) * 0.6); vec3 fatc = mix(vec3(0.52, 0.36, 0.13), vec3(0.36, 0.15, 0.07), h.g);
+	float loop = 0.5 + 0.5 * sin(vd.x * 17.0 + 5.0 * tis.x + 9.0 * sin(vd.y * 3.1 + 4.0 * tis.y) + vd.z * 8.0); vec3 gutc = mix(vec3(0.10, 0.018, 0.026), mix(vec3(0.42, 0.19, 0.17), vec3(0.30, 0.17, 0.19), h.g), smoothstep(0.0, 0.55, loop));
+	c = mix(c, vec3(0.055, 0.010, 0.022) * (0.6 + h.r), org * 0.9); c = mix(c, gutc * (0.65 + 0.6 * h.r), gutt * 0.92); c = mix(c, fatc * (0.5 + 0.9 * h.r), fatt * 0.92); c = mix(c, bruise * (0.6 + 0.7 * h.r), skn * 0.92);
+	float torn = smoothstep(0.09, 0.0, abs(tis.x + ed - 0.60)) * 0.8; c = mix(c, vec3(0.09, 0.002, 0.004), torn); float tr = mix(mix(clamp(h.g * 0.75, 0.05, 1.0), 0.10, max(gutt, org)), 0.42, skn * 0.8);
+	ALBEDO = max(c, vec3(0.0)); ROUGHNESS = tr; SPECULAR = 0.6; CLEARCOAT = 0.5; CLEARCOAT_ROUGHNESS = 0.09; BACKLIGHT = vec3(0.07, 0.010, 0.008); RIM = 0.25; RIM_TINT = 0.8;
 }

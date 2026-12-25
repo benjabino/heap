@@ -1,0 +1,10 @@
+shader_type spatial;
+render_mode cull_disabled;
+// wet insides: the colour says what it is, the flesh map makes it glisten
+uniform sampler2D fleshh : filter_linear_mipmap, repeat_enable; uniform float grain = 3.0; varying vec3 op; varying vec3 on;
+void vertex() { op = VERTEX; on = abs(NORMAL); }
+void fragment() {
+	vec2 u = (on.y > on.x && on.y > on.z ? op.xz : (on.x > on.z ? op.zy : op.xy)) * grain; vec3 h = texture(fleshh, u).rgb; vec3 h2 = texture(fleshh, u * 2.7 + 0.3).rgb;
+	vec3 c = COLOR.rgb * (0.45 + 0.95 * h.r); c = mix(c, vec3(0.16, 0.002, 0.004), smoothstep(0.55, 0.72, h2.r) * 0.75);
+	vec3 N = normalize(NORMAL + (VIEW_MATRIX * vec4(h.r - 0.5, h2.r - 0.5, h.g - 0.5, 0.0)).xyz * 0.7); NORMAL = FRONT_FACING ? N : -N; ALBEDO = c; ROUGHNESS = 0.10 + 0.22 * h2.g; SPECULAR = 0.7; BACKLIGHT = vec3(0.03, 0.004, 0.003);
+}

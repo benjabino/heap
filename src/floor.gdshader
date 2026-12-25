@@ -5,7 +5,7 @@ uniform vec2 half_size = vec2(17.0); uniform sampler2D flesh : filter_linear_mip
 varying vec2 w;
 void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
 void fragment() {
-	vec2 u = w / (half_size * 2.0) + 0.5; vec2 e = vec2(1.0 / 2048.0, 0.0); vec4 b = texture(blood, u) * step(max(abs(u.x - 0.5), abs(u.y - 0.5)), 0.499); float n = texture(fleshh, w * 0.7).r;
+	vec2 u = w / (half_size * 2.0) + 0.5; vec2 e = vec2(1.0 / 2048.0, 0.0); vec4 b = texture(blood, u) * step(max(abs(u.x - 0.5), abs(u.y - 0.5)), 0.499); float n = texture(fleshh, w * 0.7).r; b.r = max(b.r, smoothstep(0.50, 0.72, texture(fleshh, w * 0.06).r) * step(0.499, max(abs(u.x - 0.5), abs(u.y - 0.5))) * 0.8);
 	float r = b.r + (n - 0.5) * 0.16 * step(0.03, b.r); float m = smoothstep(0.16, 0.30, r); float deep = smoothstep(0.35, 0.95, r); float bile = clamp(b.g * 1.3 - b.r * 0.25, 0.0, 1.0); float mb = smoothstep(0.14, 0.3, b.g + (n - 0.5) * 0.15);
 	vec3 c = lin(texture(alb, w * sc)).rgb; float lu = dot(c, vec3(0.333)); c = mix(vec3(lu), c, 0.6); if (marks != 3) { c = c / (lu + 0.22) * lu * 0.62; } c *= dim;
 	if (marks == 1) { // road paint and pavement
@@ -16,12 +16,14 @@ void fragment() {
 		float walk = (1.0 - smoothstep(0.355, 0.362, mx)) * (1.0 - plaza); vec2 tl = abs(fract(W / (pi_ * 0.05)) - 0.5); c = mix(c, vec3(0.17, 0.165, 0.16) * (0.75 + 0.4 * n) * (1.0 - 0.5 * step(0.46, max(tl.x, tl.y))), walk);
 		vec2 e = 0.5 - abs(q); float ln = step(min(e.x, e.y), 0.006) * step(0.5, fract((e.x < e.y ? W.y : W.x) / (pi_ * 0.09))) * step(0.15, max(e.x, e.y)) * (1.0 - plaza); c = mix(c, vec3(0.45, 0.32, 0.05), ln); }
 	if (marks == 4) { float d = length(w - vec2(0.0, -6.0)); float rg = max(step(abs(d - 8.4), 0.22), step(abs(d - 4.2), 0.12)); float st = step(abs(abs(w.x) - 16.6), 0.16) * step(abs(w.y), 24.0); c = mix(c, vec3(0.055, 0.022, 0.018), max(rg, st)); }
-	 c = mix(c, c * vec3(0.5, 0.16, 0.14), smoothstep(0.03, 0.2, b.r) * 0.8); c = mix(c, mix(vec3(0.25, 0.004, 0.005), vec3(0.10, 0.001, 0.002), deep), m); c = mix(c, vec3(0.115, 0.15, 0.016) * (0.5 + n), mb * bile * 0.85);
+	 if (marks == 1 || marks == 5) { c = mix(c, vec3(0.13, 0.004, 0.005) * (0.5 + n), smoothstep(0.55, 0.25, texture(ro, w * sc).r) * 0.75 * smoothstep(0.40, 0.58, texture(fleshh, w * 0.023 + 0.13).r)); } // the puddles are not rain
+	c = mix(c, c * vec3(0.5, 0.16, 0.14), smoothstep(0.03, 0.2, b.r) * 0.8); float clot = smoothstep(0.52, 0.66, texture(fleshh, w * 1.7 + 0.4).r) * smoothstep(0.30, 0.55, r); c = mix(c, mix(vec3(0.17, 0.004, 0.005), vec3(0.115, 0.003, 0.004), deep) * (0.45 + 1.1 * n), m); c = mix(c, lin(texture(flesh, w * 0.8)).rgb * vec3(0.42, 0.13, 0.12), clot * m * 0.85); c = mix(c, vec3(0.115, 0.15, 0.016) * (0.5 + n), mb * bile * 0.85);
 	float gr = 0.0; if (rot > 0.0) { // the floor turns into you
 		float gn = texture(fleshh, w * 0.045).r * 0.6 + n * 0.4; gr = smoothstep(0.72 - rot * 0.42, 0.80 - rot * 0.42, gn); vec3 f = lin(texture(flesh, w * 0.32)).rgb * vec3(0.62, 0.30, 0.32); f *= 0.8 + 0.35 * sin(TIME * 5.0 + w.x * 0.4 + w.y * 0.3) * texture(fleshh, w * 0.32).b + 0.1; c = mix(c, f, gr * (1.0 - m * 0.75)); }
-	float wet = max(max(m, mb), gr * 0.85); vec2 g = vec2(texture(blood, u + e.xy).r - texture(blood, u - e.xy).r, texture(blood, u + e.yx).r - texture(blood, u - e.yx).r); vec3 t = texture(nm, w * sc).xyz * 2.0 - 1.0; t.xy *= 1.0 - wet * 0.85; vec2 rip = (texture(fleshh, w * 0.45 + 0.2).rg - texture(fleshh, w * 0.45 + vec2(0.203, 0.2)).rg) * 0.5;
+	vec2 dg = mat2(vec2(0.86, 0.51), vec2(-0.51, 0.86)) * w; float sme = smoothstep(0.50, 0.70, texture(fleshh, dg * vec2(0.030, 0.21)).r) * smoothstep(0.42, 0.60, texture(fleshh, w * 0.037 + 0.61).r); c = mix(c, vec3(0.085, 0.007, 0.005) * (0.5 + n), sme * 0.75 * (1.0 - m)); // dragged, and dried brown
+	float wet = max(max(m, mb), gr * 0.85); vec2 g = vec2(texture(blood, u + e.xy).r - texture(blood, u - e.xy).r, texture(blood, u + e.yx).r - texture(blood, u - e.yx).r); vec3 t = texture(nm, w * sc).xyz * 2.0 - 1.0; t.xy *= 0.34 * (1.0 - wet * 0.85); vec2 rip = (texture(fleshh, w * 0.45 + 0.2).rg - texture(fleshh, w * 0.45 + vec2(0.203, 0.2)).rg) * 0.38;
 	vec3 nn = normalize(vec3(t.x - g.x * 1.5 + rip.x * wet, 1.0, -t.y - g.y * 1.5 + rip.y * wet)); NORMAL = normalize((VIEW_MATRIX * vec4(nn, 0.0)).xyz);
-	vec3 em0 = vec3(0.0); if (ring.w > 0.0) { float rd = abs(length(w - ring.xy) - ring.z); em0 = vec3(1.6, 0.12, 0.04) * exp(-rd * rd * 7.0) * ring.w; }
+	vec3 em0 = vec3(0.0); if (ring.w > 0.0) { float rd = abs(length(w - ring.xy) - ring.z); em0 = vec3(0.45, 0.02, 0.01) * exp(-rd * rd * 7.0) * ring.w; }
 	vec3 em = vec3(0.0); if (aim.w > 0.0) { float ad = length(w - aim.xy); float ph = atan(w.y - aim.y, w.x - aim.x); em = vec3(0.45, 0.62, 0.05) * (smoothstep(0.10, 0.0, abs(ad - aim.z * (1.0 + 0.04 * sin(TIME * 9.0)))) * step(0.35, fract(ph * 1.91 + TIME * 0.8)) * 1.6 + 0.10 * step(ad, aim.z)); }
 	for (int i = 0; i < 6; i++) { // where it is about to hurt
 		float k = telk[i].x; if (k < 0.0) { continue; } float hot = 0.6 + 0.4 * sin(TIME * (14.0 + 26.0 * k)); vec3 rc = vec3(2.0, 0.05, 0.02);
