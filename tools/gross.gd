@@ -28,7 +28,7 @@ func go(a):
 			for i in c.size(): ring(c[i], i, 1.8); c[i].st = 3; c[i].t = 9.0; c[i].n = 0
 			for i in 4: g.infect(c[i * 3], 3, 0.0); c[i * 3].x = g.pos.x + [-1.05, 1.0, -1.15, 1.05][i]; c[i * 3].z = g.pos.z + [-1.9, -2.2, 1.7, 2.0][i] # close enough to be in the picture
 			if c.size() > 13: c[13].st = 10; c[13].t = 0.0; c[13].me = 0.5; c[13].step = 0
-			for m in (46 if k == "infection" else 59): await step(m)
+			for m in (66 if k == "infection" else 95): await step(m)
 		"huge":
 			g.drag = Vector2(); g.vel = Vector3(); var bq = null; for q in g.pl.props: if q.kind == "tower" and q.need < g.R * 1.6 and absf(q.x - g.pos.x) < 4.0 and absf(q.z - g.pos.z) < 11.0 and (bq == null or q.r * q.h > bq.r * bq.h): bq = q
 			if bq: g.smash(bq); for m in 38: g.vel = Vector3(); await step(m)
