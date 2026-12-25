@@ -6,5 +6,5 @@ void vertex() { op = VERTEX; on = abs(NORMAL); }
 void fragment() {
 	vec2 u = (on.y > on.x && on.y > on.z ? op.xz : (on.x > on.z ? op.zy : op.xy)) * grain; vec3 h = texture(fleshh, u).rgb; vec3 h2 = texture(fleshh, u * 2.7 + 0.3).rgb;
 	vec3 c = COLOR.rgb * (0.45 + 0.95 * h.r); c = mix(c, vec3(0.16, 0.002, 0.004), smoothstep(0.55, 0.72, h2.r) * mix(0.75, 0.28, smoothstep(0.16, 0.42, COLOR.g))); c = mix(c, vec3(0.075, 0.03, 0.10), smoothstep(0.055, 0.012, abs(h.g - 0.42)) * dry * 0.6);
-	vec3 N = normalize(NORMAL + (VIEW_MATRIX * vec4(h.r - 0.5, h2.r - 0.5, h.g - 0.5, 0.0)).xyz * 0.7); NORMAL = FRONT_FACING ? N : -N; c *= 1.0 + lift * 1.7; ALBEDO = c; EMISSION = c * lift * 0.22; ROUGHNESS = 0.10 + 0.22 * h2.g + dry * 0.24; SPECULAR = 0.7; BACKLIGHT = vec3(0.03, 0.004, 0.003);
+	vec3 N = normalize(NORMAL + (VIEW_MATRIX * vec4(h.r - 0.5, h2.r - 0.5, h.g - 0.5, 0.0)).xyz * 0.7); NORMAL = N; c *= 1.0 + lift * 1.7; ALBEDO = c; EMISSION = c * lift * 0.22; ROUGHNESS = 0.10 + 0.22 * h2.g + dry * 0.24; SPECULAR = 0.7; BACKLIGHT = vec3(0.03, 0.004, 0.003);
 }

@@ -26,7 +26,7 @@ func go(a):
 		"infection", "pop":
 			g.arms.clear(); g.drag = Vector2(); g.vel = Vector3(); var c = near(14); g.ps.assign(c)
 			for i in c.size(): ring(c[i], i, 1.8); c[i].st = 3; c[i].t = 9.0; c[i].n = 0
-			for i in 4: g.infect(c[i * 3], 3, 0.0)
+			for i in 4: g.infect(c[i * 3], 3, 0.0); c[i * 3].x = g.pos.x + [-1.05, 1.0, -1.15, 1.05][i]; c[i * 3].z = g.pos.z + [-1.9, -2.2, 1.7, 2.0][i] # close enough to be in the picture
 			if c.size() > 13: c[13].st = 10; c[13].t = 0.0; c[13].me = 0.5; c[13].step = 0
 			for m in (46 if k == "infection" else 59): await step(m)
 		"huge":

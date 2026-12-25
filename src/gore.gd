@@ -18,12 +18,15 @@ class B:
 	func done() -> ArrayMesh:
 		var a = []; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_COLOR] = c; a[Mesh.ARRAY_INDEX] = ix; var st = SurfaceTool.new(); st.create_from_arrays(a); st.generate_normals(); return st.commit()
 static func stump() -> ArrayMesh: # radius 1, torn side up. you can count the layers: skin, lumps of fat, strands of muscle, broken bone
-	var b = B.new(); var seg = 20; var skin = Color(0.50, 0.27, 0.20); var fat = Color(0.66, 0.51, 0.28); var m1 = Color(0.40, 0.035, 0.03); var m2 = Color(0.20, 0.008, 0.014); var bn = Color(0.86, 0.78, 0.60)
+	var b = B.new(); var seg = 20; var skin = Color(0.50, 0.27, 0.20); var fat = Color(0.44, 0.33, 0.17); var m1 = Color(0.40, 0.035, 0.03); var m2 = Color(0.20, 0.008, 0.014); var bn = Color(0.58, 0.49, 0.36)
 	var R = [[1.02, -0.60, skin.lerp(m1, 0.45), 0.0, 0.0], [1.16, -0.05, skin, 0.22, 0.0], [1.34, 0.16, skin.lerp(Color(0.30, 0.06, 0.10), 0.4), 0.42, 0.0], [1.14, 0.10, m2, 0.22, 0.0], [1.13, 0.22, fat, 0.05, 0.16], [0.98, 0.36, fat.lightened(0.12), 0.05, 0.20], [0.82, 0.22, fat.lerp(m1, 0.45), 0.0, 0.08], [0.78, 0.18, m2, 0.0, 0.0], [0.70, 0.46, m1, 0.10, 0.30], [0.50, 0.52, m1.lightened(0.08), 0.10, 0.34], [0.36, 0.22, m2, 0.0, 0.0], [0.30, 0.24, bn.lerp(m1, 0.6), 0.0, 0.0], [0.27, 1.35, bn, 0.75, 0.0], [0.17, 1.15, bn.darkened(0.15), 0.5, 0.0], [0.12, 0.70, Color(0.24, 0.02, 0.02), 0.0, 0.0]]
 	for q in R: for j in seg:
 		var a = j * TAU / seg; var n = sin(j * 2.6) * 0.5 + sin(j * 4.7 + 1.0) * 0.5; var lp = 0.5 + 0.5 * sin(j * 3.14159 + q[0] * 9.0) * cos(j * 1.3); var k = 1.0 + 0.10 * n * float(q[0] > 0.4)
-		var c: Color = q[2]; if q[4] > 0.25 and j % 2: c = m2.lerp(m1, 0.25) # muscle is strands, not paste
-		b.v.append(Vector3(cos(a) * q[0] * k, q[1] + q[3] * maxf(-0.3, n) + q[4] * (lp - 0.4), sin(a) * q[0] * k)); b.c.append(c)
+		var c: Color = q[2]; var side = 0.5 + 0.5 * sin(a * 1.0 + 0.7) ; var torn = sin(a * 2.0 + 1.9) * 0.6 + sin(a * 5.0 + q[0] * 3.0) * 0.4 # it tore, it was not sliced: one side is long and ragged, the fat only shows here and there
+		if q[2] == fat or q[0] in [0.98, 0.82]: c = c.lerp(m2.lerp(m1, 0.6), smoothstep(-0.25, 0.30, torn))
+		if q[0] < 0.32: c = c.lerp(m1, 0.35 + 0.35 * sin(j * 2.1))
+		if q[4] > 0.25 and j % 2: c = m2.lerp(m1, 0.25) # muscle is strands, not paste
+		var off = 0.20 * float(q[0] < 0.4); b.v.append(Vector3(cos(a) * q[0] * k * (1.0 + 0.16 * side) + off, q[1] + q[3] * maxf(-0.3, n) + q[4] * (lp - 0.4) + 0.75 * (side - 0.35) * float(q[1] > -0.5), sin(a) * q[0] * k * (1.0 - 0.10 * side) - off * 0.6)); b.c.append(c)
 	b.strip(R.size(), seg, 0)
 	for f in 4: # skin that came away in flaps, raw on the inside
 		var a0 = f * 1.71 + 0.5; var w = 0.34 + 0.12 * (f % 2); var L = 0.8 + 0.55 * fmod(f * 0.618, 1.0); var base = b.v.size()
@@ -46,7 +49,7 @@ static func cage() -> ArrayMesh: # half a chest, spine and all, with what is lef
 	for i in 7: for s in [-1.0, 1.0]:
 		if i == 5 and s > 0: continue
 		var y = 0.02 + i * 0.058; var w = 0.165 - 0.006 * absf(i - 2.5) * absf(i - 2.5); var m = 0.30 + 0.66 * fmod((i * 2 + int(s > 0)) * 0.618, 1.0); var p = []; for z in 9: var a = z / 8.0 * PI * m; p.append(Vector3(sin(a) * w * s, y - 0.05 * sin(a * 0.8) + (0.05 if m < 0.6 else 0.0) * z / 8.0, -cos(a) * 0.125))
-		b.tube(p, func(u): return 0.0135 * (1.0 - 0.35 * u), func(u): return BONE.lerp(MEAT.lerp(DARK, 0.4), clampf(0.92 - u * 0.9 + 0.35 * sin(u * 23.0 + i * 2.0 + s), 0.12, 0.95)), 5)
+		b.tube(p, func(u): return 0.0180 * (1.0 - 0.30 * u), func(u): return BONE.lerp(MEAT.lerp(DARK, 0.4), clampf(0.92 - u * 0.9 + 0.35 * sin(u * 23.0 + i * 2.0 + s), 0.12, 0.95)), 5)
 	var base = b.v.size(); for i in 8: for j in 9: var a = (j / 8.0 - 0.5) * PI * (1.05 + 0.35 * sin(i * 2.1 + j)); var y = i * 0.055 - 0.02; b.v.append(Vector3(sin(a) * 0.150, y + 0.02 * sin(j * 2.3 + i), -cos(a) * 0.112)); b.c.append(MEAT.lerp(FAT if (i + j) % 5 == 0 else DARK, 0.5))
 	b.strip(8, 9, base, false); b.blob(Vector3(-0.065, 0.20, 0.0), Vector3(0.060, 0.14, 0.065), Color(0.34, 0.07, 0.08), Color(0.52, 0.20, 0.19), 1.0); b.blob(Vector3(0.07, 0.17, 0.01), Vector3(0.050, 0.11, 0.055), Color(0.26, 0.03, 0.04), Color(0.45, 0.13, 0.13), 4.0)
 	return b.done()
@@ -54,7 +57,10 @@ static func coil() -> ArrayMesh: # a lapful of bowel with one end dragged out
 	var b = B.new(); var p = []
 	for i in 96: var a = i * 0.47; var r = 0.075 + 0.085 * absf(sin(i * 0.113)); p.append(Vector3(0.17 * sin(i * 0.131 + 0.6) + 0.055 * cos(a * 1.1), 0.035 + 0.040 * (1.0 + sin(i * 0.37)) * (1.0 + 0.4 * sin(i * 0.071)), 0.13 * sin(i * 0.207) + 0.055 * sin(a * 1.1 + 0.8))) # folded back and forth on itself
 	for i in 16: p.append(p[95] + Vector3(0.030 * i, 0.030 - p[95].y * minf(1.0, i / 4.0), 0.055 * sin(i * 0.55)))
-	b.tube(p, func(u): return 0.031 * (1.0 + 0.20 * sin(u * 260.0)) * (1.0 - 0.4 * smoothstep(0.9, 1.0, u)), func(u): return Color(0.50, 0.18, 0.16).lerp(Color(0.30, 0.09, 0.13), 0.5 + 0.5 * sin(u * 31.0)).lerp(FAT, 0.35 * maxf(0.0, sin(u * 57.0))), 6)
+	var base0 = b.v.size() # the sheet that holds it together, sagging between the loops
+	for i in 12: for k in 5: var q0: Vector3 = p[i * 7]; var q1: Vector3 = p[i * 7 + 9]; var m = q0.lerp(q1, k / 4.0); b.v.append(Vector3(m.x, maxf(0.004, m.y - 0.022 * sin(k / 4.0 * PI)), m.z)); b.c.append(Color(0.36, 0.17, 0.13).lerp(Color(0.24, 0.02, 0.03), 0.5 + 0.5 * sin(i * 2.0 + k * 1.7)))
+	b.strip(12, 5, base0, false)
+	b.tube(p, func(u): return 0.030 * (0.72 + 0.55 * absf(sin(u * 17.0 + 1.0)) + 0.24 * sin(u * 210.0)) * (1.0 - 0.7 * smoothstep(0.86, 1.0, u)), func(u): return Color(0.34, 0.135, 0.13).lerp(Color(0.17, 0.045, 0.085), 0.5 + 0.5 * sin(u * 31.0)).lerp(Color(0.42, 0.32, 0.17), 0.45 * maxf(0.0, sin(u * 57.0))).lerp(DARK, 0.75 * maxf(0.0, sin(u * 23.0 + 2.0)) * maxf(0.0, sin(u * 90.0))), 6)
 	return b.done()
 static func organ() -> ArrayMesh: # a liver slumped over itself, its gall bladder, and a kidney still on its stalk
 	var b = B.new(); var base = b.v.size(); var n1 = 9; var n2 = 14
@@ -71,15 +77,40 @@ static func orb() -> ArrayMesh: # an eye, pulled out by the root: gone soft on o
 	var b = B.new(); var n1 = 22; var n2 = 22; var tip = Basis(Vector3.RIGHT, 0.80); var ir = Color(0.16, 0.18, 0.17)
 	for i in n1: for j in n2:
 		var th = i / float(n1 - 1) * PI; var a = -j * TAU / n2; var v = Vector3(cos(a) * sin(th), cos(th), sin(a) * sin(th)); var sag = 1.0 - 0.42 * maxf(0.0, v.x * 0.8 + v.z * 0.3) - 0.10 * maxf(0.0, sin(v.x * 4.0 + 1.0) * sin(v.z * 5.0)) + (0.07 if th < 0.42 else 0.0) + 0.03 * sin(j * 2.1 + i * 1.3) * float(th > 0.6)
-		var c = Color(0.50, 0.40, 0.24); var vein = maxf(0.0, sin(j * 2.9 + sin(i * 0.9) * 1.6)); c = c.lerp(Color(0.46, 0.03, 0.03), clampf((th - 0.35) * 0.50 + 0.85 * vein * vein, 0.0, 0.95))
+		var c = Color(0.36, 0.29, 0.17); var vein = maxf(0.0, sin(j * 2.9 + sin(i * 0.9) * 1.6)); c = c.lerp(Color(0.46, 0.03, 0.03), clampf((th - 1.25) * 0.75, 0.0, 0.9) + 0.42 * vein * vein * smoothstep(0.55, 1.1, th))
 		if th < 0.16: c = Color(0.055, 0.060, 0.060)
 		elif th < 0.44: c = ir.lerp(Color(0.24, 0.27, 0.20), 0.5 + 0.5 * sin(j * 5.1))
 		elif th < 0.58: c = Color(0.035, 0.030, 0.030)
-		b.v.append(tip * (v * sag)); b.c.append(c)
+		b.v.append((tip * (v * sag)) * Vector3(1.10, 0.74, 1.0) - Vector3(0, 0.16, 0)); b.c.append(c)
 	b.strip(n1, n2, 0)
 	b.tube([Vector3(0, -0.45, -0.60), Vector3(0.12, -0.68, -1.25), Vector3(0.55, -0.80, -1.95), Vector3(0.35, -0.82, -2.75), Vector3(-0.45, -0.80, -3.35), Vector3(-1.05, -0.82, -3.20), Vector3(-1.35, -0.84, -2.55)], func(u): return 0.30 * (1.0 - 0.72 * u) + 0.03 * sin(u * 30.0), func(u): return Color(0.62, 0.46, 0.28).lerp(Color(0.24, 0.012, 0.016), clampf(u * 1.3, 0.0, 1.0)), 7)
+	for lid in 2: # it came out with its lids on, and a piece of the face they belonged to
+		var base = b.v.size(); for i in 9: for j in 15:
+			var tt_ = 0.10 + j / 14.0 * (PI - 0.20); var u = i / 8.0; var s_ = lerpf(0.34 + 0.16 * absf(tt_ - 1.5), 2.3, u) if lid == 0 else -lerpf(0.72 - 0.14 * absf(tt_ - 1.5), 2.1, u); var rr = 1.13 + 0.05 * sin(j * 1.9 + i) + 0.10 * float(i == 0); var q = tip * Vector3(cos(tt_) * rr, sin(tt_) * cos(s_) * rr, -sin(tt_) * sin(s_) * rr)
+			b.v.append(q * Vector3(1.12, 0.78, 1.02) - Vector3(0, 0.14, 0)); b.c.append(Color(0.26, 0.012, 0.016) if i == 0 else Color(0.33, 0.185, 0.14).lerp(Color(0.15, 0.04, 0.09), 0.5 + 0.5 * sin(i * 1.3 + j * 0.8)))
+		b.strip(9, 15, base, false)
+	var pb = b.v.size(); for i in 5: for j in 22: var a = -j * TAU / 22.0; var r = [0.5, 1.1, 1.55, 1.95, 2.1][i] * (1.0 + 0.26 * sin(a * 3.0 + 1.0) * i * 0.25 + 0.12 * sin(a * 8.0) * float(i > 2)); b.v.append(Vector3(cos(a) * r, [-0.45, -0.52, -0.68, -0.74, -0.90][i] + 0.06 * sin(j * 2.1 + i), sin(a) * r)); b.c.append([Color(0.30, 0.16, 0.12), Color(0.33, 0.185, 0.14), Color(0.25, 0.11, 0.10), Color(0.34, 0.25, 0.12), Color(0.22, 0.01, 0.014)][i])
+	b.strip(5, 22, pb)
 	for k in 5: var a = k * TAU / 5.0 + 0.4; var o = Vector3(cos(a), 0, sin(a)); b.tube([tip * (o * 0.72 + Vector3(0, -0.45, 0)), tip * (o * 1.10 + Vector3(0, -0.80, 0)), (tip * (o * 1.3 + Vector3(0, -1.7, 0))) * Vector3(1, 0, 1) + Vector3(0, -0.80, 0)], func(u): return 0.21 * (1.0 - 0.8 * u), func(u): return Color(0.34, 0.03, 0.03).lerp(DARK, u), 5)
 	return b.done()
+static func hand() -> ArrayMesh: # torn off at the wrist, still clutching at the floor. fingers towards +z
+	var b = B.new(); var sk = Color(0.40, 0.25, 0.205); var pur = Color(0.17, 0.060, 0.115); var raw = Color(0.36, 0.02, 0.025)
+	var sec = [[-0.100, 0.022, 0.018], [-0.088, 0.030, 0.026], [-0.066, 0.028, 0.024], [-0.040, 0.027, 0.022], [-0.016, 0.030, 0.021], [0.008, 0.039, 0.021], [0.034, 0.045, 0.020], [0.058, 0.044, 0.017], [0.076, 0.036, 0.012], [0.082, 0.010, 0.004]] # one skin from the torn wrist to the knuckles
+	for q in sec.size(): for k in 14: var a = -k * TAU / 14.0; var n = sin(k * 2.3 + q * 1.1); b.v.append(Vector3(cos(a) * sec[q][1] * (1.0 + 0.05 * n), 0.029 + sin(a) * sec[q][2] * (1.0 + 0.10 * n), float(sec[q][0]) + (0.010 * n if q < 2 else 0.0))); b.c.append(raw.lerp(sk, smoothstep(1.4, 5.0, q + 1.3 * n)).lerp(pur, 0.75 * maxf(0.0, sin(k * 1.3 + q * 0.8)) * float(q > 2)))
+	b.strip(sec.size(), 14, 0)
+	for k in 4:
+		var x = (k - 1.5) * 0.0215; var l = [0.86, 1.0, 1.06, 0.80][k]; var cu = 0.014 * sin(k * 2.6); b.tube([Vector3(x, 0.032, 0.068), Vector3(x * 1.2, 0.046 + cu, 0.068 + 0.030 * l), Vector3(x * 1.42, 0.046 + cu, 0.068 + 0.056 * l), Vector3(x * 1.52, 0.026, 0.068 + 0.078 * l), Vector3(x * 1.52, 0.006, 0.068 + 0.088 * l)], func(u): return 0.0118 * (1.0 - 0.32 * u) * (1.0 + 0.16 * exp(-pow((u - 0.28) / 0.08, 2.0)) + 0.13 * exp(-pow((u - 0.62) / 0.07, 2.0))), func(u): return sk.lerp(pur, smoothstep(0.35, 1.0, u) * 0.75).lerp(raw, clampf(0.85 * exp(-pow((u - 0.28) / 0.09, 2.0)) + 0.45 * float(k % 2) * u, 0.0, 1.0)), 7)
+		b.blob(Vector3(x * 1.53, 0.019, 0.071 + 0.085 * l), Vector3(0.0065, 0.007, 0.0055), Color(0.10, 0.05, 0.04), Color(0.34, 0.25, 0.14), k)
+	b.tube([Vector3(0.036, 0.028, 0.012), Vector3(0.062, 0.034, 0.030), Vector3(0.076, 0.028, 0.054), Vector3(0.076, 0.010, 0.074)], func(u): return 0.0145 * (1.0 - 0.35 * u), func(u): return sk.lerp(pur, u * 0.7), 7)
+	for q in [[-0.010, 0.050], [0.011, 0.046]]: b.tube([Vector3(q[0], 0.028, -0.05), Vector3(q[0], 0.027, -0.09), Vector3(q[0] * 1.3, 0.025, -0.09 - q[1])], func(u): return 0.0088 - 0.004 * u, func(u): return BONE.lerp(raw, 0.7 * (1.0 - u)), 6)
+	for k in 8: var a = k * 0.785; var o = Vector3(cos(a) * 0.026, 0.027 + sin(a) * 0.022, -0.080); b.tube([o, o * Vector3(1.25, 1.1, 1) + Vector3(0, 0, -0.018), Vector3(o.x * 2.1, 0.005, -0.120 - 0.075 * absf(sin(k * 2.3)))], func(u): return 0.0105 * (1.0 - 0.75 * u), func(u): return (sk if k % 3 == 0 else raw).lerp(DARK, u), 5)
+	return b.done()
+static func veil() -> ArrayMesh: # the skin round a face that has grown into you: pulled out in webs until it tears. the face looks along +y, inner radius about 1
+	var b = B.new(); var seg = 60; var sk = Color(0.30, 0.165, 0.125); var bru = Color(0.145, 0.045, 0.085); var raw = Color(0.17, 0.008, 0.012); var fat = Color(0.36, 0.26, 0.12)
+	var R = [[0.74, 0.10, sk.lerp(raw, 0.5), 0.0], [0.93, 0.10, sk.lerp(raw, 0.65), 0.02], [1.02, 0.07, sk.lerp(raw, 0.2), 0.05], [1.12, -0.10, sk, 0.22], [1.26, -0.50, sk.lerp(bru, 0.35), 0.55], [1.46, -0.95, sk.lerp(bru, 0.6), 0.9], [1.72, -1.50, bru.lerp(raw, 0.6), 1.0]]
+	for i in R.size(): for j in seg:
+		var a = j * TAU / seg; var q = R[i]; var web = pow(0.5 + 0.5 * sin(a * 9.0 + 1.7 * sin(a * 2.0) + 0.6 * sin(a * 5.0)), 0.6); var slack = (1.0 - web) * float(q[3]); var r = float(q[0]) * (1.0 - 0.16 * slack) * (1.0 + 0.10 * sin(a * 3.0 + 1.0) * float(q[3])); b.v.append(Vector3(cos(a) * r, float(q[1]) - 0.62 * slack + 0.03 * sin(j * 2.7 + i) + (0.20 * maxf(0.0, sin(a * 3.0 + 0.6) * sin(a * 7.0)) - 0.10 * absf(sin(a * 5.0 + 2.0))) * float(i < 3), -sin(a) * r)); b.c.append((q[2] as Color).lerp(raw, clampf(slack * 0.8 + 0.5 * float(i < 3) * maxf(0.0, sin(a * 6.0 + i)), 0.0, 0.85)).lerp(fat, 0.6 * float(i in [3, 4]) * exp(-pow((web - 0.45) / 0.14, 2.0))))
+	b.strip(R.size(), seg, 0); return b.done()
 static func tooth() -> ArrayMesh: # somebody's: gum, a brown neck, a worn yellow crown
 	var b = B.new(); var R = [[0.30, -0.25, Color(0.34, 0.03, 0.04)], [0.56, 0.02, Color(0.46, 0.07, 0.08)], [0.54, 0.16, Color(0.40, 0.05, 0.06)], [0.40, 0.24, Color(0.36, 0.20, 0.09)], [0.46, 0.42, Color(0.56, 0.45, 0.27)], [0.50, 0.80, Color(0.72, 0.64, 0.47)], [0.42, 0.96, Color(0.60, 0.50, 0.33)], [0.16, 0.92, Color(0.50, 0.34, 0.18)], [0.0, 0.90, Color(0.34, 0.20, 0.10)]]
 	for q in R: for j in 10: var a = j * TAU / 10.0; var cx = signf(cos(a)) * pow(absf(cos(a)), 0.55); var cz = signf(sin(a)) * pow(absf(sin(a)), 0.55); b.v.append(Vector3(cx * q[0], q[1] + 0.05 * sin(j * 2.6) * float(q[1] > 0.7), cz * q[0] * 0.68)); b.c.append(q[2])
