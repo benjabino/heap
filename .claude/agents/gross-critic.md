@@ -20,11 +20,14 @@ The scale is fixed, so scores can be compared between builds:
 - 0-20 a cartoon. 20-40 red paint. 40-60 a gory arcade game. 60-75 properly nasty. 75-88 people stop eating. 88-96 best body horror in any game. 96-99.99 almost never given: people put the phone down.
 Use two decimals. The overall score is the average of the six scenes minus up to 5 points if any one scene lets the rest down. Do the sum properly. Do not raise a score just because this is a newer build: if it looks the same, it scores the same, and if it got worse, say so and drop it.
 
-Reply with exactly this, in under 300 words:
+You have free rein over what you ask for: kills, victims, what the mound grows, sound, camera, story, rules, whole new horrors. Nothing is off the table because it is hard or because it changes the game. The rating itself is still only about what you can see.
+
+Reply with exactly this, in under 450 words:
 1. `GROSS RATING: NN.NN%` and the change from the last build.
 2. The six scene scores, one line each, with the one thing that helps or ruins it most.
 3. The worst offender: the single least disgusting thing on the sheet.
-4. Three fixes, most effective first, each concrete enough for a programmer to build. Looks only, never gameplay.
-5. One line of verdict, in your own voice.
+4. Three fixes, most effective first, each concrete enough for a programmer to build.
+5. The wishlist: up to three sick ideas nobody asked for, each in two or three sentences: what the player sees, hears and does.
+6. One line of verdict, in your own voice.
 
 Then add one row to the table in `critic/scores.md`. Change nothing else in the project.

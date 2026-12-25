@@ -30,8 +30,8 @@ static func cage() -> ArrayMesh: # half a chest, spine and all, with what is lef
 	b.tube(sp, func(u): return 0.030 + 0.012 * sin(u * 75.0), func(u): return BONE.lerp(MEAT, 0.25 + 0.25 * sin(u * 40.0)), 6)
 	for i in 7: for s in [-1.0, 1.0]:
 		if i == 5 and s > 0: continue
-		var y = 0.02 + i * 0.058; var w = 0.165 - 0.006 * absf(i - 2.5) * absf(i - 2.5); var m = 0.95 if (i * 3 + int(s)) % 4 else 0.55; var p = []; for z in 9: var a = z / 8.0 * PI * m; p.append(Vector3(sin(a) * w * s, y - 0.05 * sin(a * 0.8) + (0.05 if m < 0.6 else 0.0) * z / 8.0, -cos(a) * 0.125))
-		b.tube(p, func(u): return 0.0135 * (1.0 - 0.35 * u), func(u): return BONE.lerp(MEAT, clampf(0.75 - u * 1.5, 0.05, 0.75)), 5)
+		var y = 0.02 + i * 0.058; var w = 0.165 - 0.006 * absf(i - 2.5) * absf(i - 2.5); var m = 0.30 + 0.66 * fmod((i * 2 + int(s > 0)) * 0.618, 1.0); var p = []; for z in 9: var a = z / 8.0 * PI * m; p.append(Vector3(sin(a) * w * s, y - 0.05 * sin(a * 0.8) + (0.05 if m < 0.6 else 0.0) * z / 8.0, -cos(a) * 0.125))
+		b.tube(p, func(u): return 0.0135 * (1.0 - 0.35 * u), func(u): return BONE.lerp(MEAT.lerp(DARK, 0.4), clampf(0.92 - u * 0.9 + 0.35 * sin(u * 23.0 + i * 2.0 + s), 0.12, 0.95)), 5)
 	var base = b.v.size(); for i in 8: for j in 9: var a = (j / 8.0 - 0.5) * PI * (1.05 + 0.35 * sin(i * 2.1 + j)); var y = i * 0.055 - 0.02; b.v.append(Vector3(sin(a) * 0.150, y + 0.02 * sin(j * 2.3 + i), -cos(a) * 0.112)); b.c.append(MEAT.lerp(FAT if (i + j) % 5 == 0 else DARK, 0.5))
 	b.strip(8, 9, base, false); b.blob(Vector3(-0.065, 0.20, 0.0), Vector3(0.060, 0.14, 0.065), Color(0.34, 0.07, 0.08), Color(0.52, 0.20, 0.19), 1.0); b.blob(Vector3(0.07, 0.17, 0.01), Vector3(0.050, 0.11, 0.055), Color(0.26, 0.03, 0.04), Color(0.45, 0.13, 0.13), 4.0)
 	return b.done()
@@ -44,4 +44,19 @@ static func coil() -> ArrayMesh: # a lapful of bowel with one end dragged out
 static func organ() -> ArrayMesh: # liver, or a heart, or something that was next to one
 	var b = B.new(); b.blob(Vector3(0, 0.05, 0), Vector3(0.12, 0.058, 0.085), Color(0.17, 0.012, 0.016), Color(0.34, 0.035, 0.03), 2.0); b.blob(Vector3(0.08, 0.06, 0.04), Vector3(0.055, 0.045, 0.05), Color(0.40, 0.06, 0.05), FAT, 5.0)
 	for i in 3: var o = Vector3(cos(i * 2.2), 0.3, sin(i * 2.2)); b.tube([o * 0.05 + Vector3(0, 0.05, 0), o * 0.12 + Vector3(0, 0.07, 0), o * 0.18 + Vector3(0, 0.05, 0.02)], func(u): return 0.016 - 0.004 * u, func(_u): return Color(0.48, 0.16, 0.14), 6)
+	return b.done()
+static func tooth() -> ArrayMesh: # somebody's: gum, a brown neck, a worn yellow crown
+	var b = B.new(); var R = [[0.30, -0.25, Color(0.34, 0.03, 0.04)], [0.56, 0.02, Color(0.46, 0.07, 0.08)], [0.54, 0.16, Color(0.40, 0.05, 0.06)], [0.40, 0.24, Color(0.36, 0.20, 0.09)], [0.46, 0.42, Color(0.78, 0.66, 0.44)], [0.50, 0.80, Color(0.95, 0.88, 0.70)], [0.42, 0.96, Color(0.86, 0.76, 0.54)], [0.16, 0.92, Color(0.50, 0.34, 0.18)], [0.0, 0.90, Color(0.34, 0.20, 0.10)]]
+	for q in R: for j in 10: var a = j * TAU / 10.0; var cx = signf(cos(a)) * pow(absf(cos(a)), 0.55); var cz = signf(sin(a)) * pow(absf(sin(a)), 0.55); b.v.append(Vector3(cx * q[0], q[1] + 0.05 * sin(j * 2.6) * float(q[1] > 0.7), cz * q[0] * 0.68)); b.c.append(q[2])
+	b.strip(R.size(), 10, 0); return b.done()
+static func rib() -> ArrayMesh: # snapped off, with gristle on it and the marrow showing
+	var b = B.new()
+	for i in 9: for j in 8:
+		var y = i / 8.0; var a = j * TAU / 8.0; var r = 0.34 * (1.0 - 0.30 * y) * (1.0 + 0.10 * sin(y * 19.0)); var yy = y + (0.13 * sin(j * 2.3) + 0.06 * sin(j * 5.1) if i >= 7 else 0.0); if i == 8: r *= 0.35; yy -= 0.16
+		var g = pow(1.0 - y, 1.6) + 0.35 * maxf(0.0, sin(y * 13.0 + j)); b.v.append(Vector3(cos(a) * r * 0.75, yy, sin(a) * r * 1.25 + 1.5 * y * y)); b.c.append(Color(0.16, 0.02, 0.02) if i == 8 else Color(0.80, 0.72, 0.58).lerp(Color(0.40, 0.05, 0.05), clampf(g, 0.0, 0.9)))
+	b.strip(9, 8, 0); return b.done()
+static func finger() -> ArrayMesh: # bloodless, bent, with the nail going black
+	var b = B.new(); var p = []
+	for i in 12: var y = i / 11.0; p.append(Vector3(0.0, y, 0.42 * y * y))
+	b.tube(p, func(u): return 0.30 * (1.0 - 0.28 * u) * (1.0 + 0.16 * exp(-pow((u - 0.36) / 0.07, 2.0)) + 0.13 * exp(-pow((u - 0.68) / 0.06, 2.0))) * sqrt(maxf(0.0, 1.0 - pow(maxf(0.0, u - 0.86) / 0.145, 2.0))), func(u): return Color(0.55, 0.10, 0.09).lerp(Color(0.92, 0.70, 0.62), smoothstep(0.0, 0.35, u)).lerp(Color(0.16, 0.08, 0.10), smoothstep(0.84, 0.92, u) * 0.85), 7)
 	return b.done()
