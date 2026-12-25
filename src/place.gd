@@ -33,6 +33,7 @@ func ball(st: SurfaceTool, r: Vector3, p: Vector3, c: Color, seg := 12, rows := 
 	for a in rows: for b in seg:
 		var q = []; for o in [[a, b], [a, b + 1], [a + 1, b + 1], [a, b], [a + 1, b + 1], [a + 1, b]]: var t = o[0] * PI / rows; var f = o[1] * TAU / seg; q.append(Vector3(sin(t) * cos(f), cos(t), sin(t) * sin(f)))
 		for n in q: st.set_normal(n); st.add_vertex(p + n * r)
+const NEED = [["tank0", "tank1", "tank2", "tank3", "bench0", "bench1", "bench2", "gurney0", "rack0", "rack2"], ["car0", "taxi1", "car2", "police3", "car1", "taxi4", "police4", "car3", "hydrant2", "bin1", "seat2", "bin2", "hydrant1", "hydrant0", "cart1", "seat0"], ["bar0", "bar1", "bar2", "bar3", "bar4", "bar5", "amp0"], ["slot0", "slot1", "slot2", "slot3", "slot5", "slot6", "slot7", "slot8", "slot4", "slot9", "table0", "roulette1", "roulette0", "table1"], ["fountain0", "seat0", "planter1", "seat2", "planter3", "seat4", "planter5", "seat6", "planter7", "seat8", "planter9", "kiosk1", "kiosk11", "kiosk2", "kiosk8", "kiosk9", "kiosk4", "kiosk3", "mannequin6", "mannequin8", "mannequin11", "stall6", "bin4", "planter8", "planter4", "bin8", "seat9", "stall3", "planter6", "seat1", "mannequin7", "stall0", "stall1", "stall2"], ["taxi0", "car1", "cart2", "taxi3", "bin4", "police5", "car6", "hydrant7", "taxi8", "car9", "cart10", "taxi11", "bin12", "police13", "car14", "hydrant15", "taxi16", "car17", "cart18", "taxi19", "bin20", "police21", "car22", "hydrant23", "taxi24", "car25"]] # the furniture each place starts with, so it can be made ahead of time
 func kit(k: String, v: int) -> ArrayMesh:
 	var key = k + str(v); if kits.has(key): return kits[key]
 	var a = SurfaceTool.new(); a.begin(Mesh.PRIMITIVE_TRIANGLES); var g = SurfaceTool.new(); g.begin(Mesh.PRIMITIVE_TRIANGLES); var o = Vector3.ZERO; var T = func(x, y, z, ry := 0.0, rx := 0.0): return Transform3D(Basis(Vector3.UP, ry) * Basis(Vector3.RIGHT, rx), Vector3(x, y, z))
@@ -115,9 +116,9 @@ func jets(o: Node3D, tall: float) -> MeshInstance3D: # every window of it, about
 	if not hose:
 		var st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var k = 0; var rnd = RandomNumberGenerator.new(); rnd.seed = 4
 		for fc in 4: for c in 5: for w in 12:
-			var sd = rnd.randf(); for i in 8: for j in 4: var a = j * TAU / 4.0; st.set_uv(Vector2((c + 0.5) / 5.0 - 0.5, (w + 0.6) / 12.4)); st.set_uv2(Vector2(fc, sd)); st.add_vertex(Vector3(i / 7.0, cos(a), sin(a)))
-			for i in 7: for j in 4: var a = k + i * 4 + j; var b = k + i * 4 + (j + 1) % 4; for q in [a, b, a + 4, b, b + 4, a + 4]: st.add_index(q)
-			k += 32
+			var sd = rnd.randf(); for i in 14: for j in 5: var a = j * TAU / 5.0; st.set_uv(Vector2((c + 0.5) / 5.0 - 0.5, (w + 0.6) / 12.4)); st.set_uv2(Vector2(fc, sd)); st.add_vertex(Vector3(i / 13.0, cos(a), sin(a)))
+			for i in 13: for j in 5: var a = k + i * 5 + j; var b = k + i * 5 + (j + 1) % 5; for q in [a, b, a + 5, b, b + 5, a + 5]: st.add_index(q)
+			k += 70
 		var m = ShaderMaterial.new(); m.shader = load("res://src/jets.gdshader"); hose = st.commit(); hose.surface_set_material(0, m); hose.custom_aabb = AABB(Vector3(-40, -1, -40), Vector3(80, 80, 80))
 	var h = MeshInstance3D.new(); h.mesh = hose; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; h.position = o.position; h.set_instance_shader_parameter("box", Vector4(o.scale.x, tall, 0.0, 0.0)); h.set_meta("v", float(String(kits.find_key(o.mesh)).right(1))); add_child(h); return h
 func grow_city(S: float, px: float, pz: float, view: float) -> bool: # the city keeps coming over the horizon. blocks double in size each ring out

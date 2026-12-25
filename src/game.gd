@@ -107,10 +107,34 @@ func erupt(): # nowhere left to grow, so it comes out
 	spray(pos + Vector3(0, R, 0), 46, 5.0 + R * 2.0, Vector3.ZERO, 7.0 + R, 1); spray(pos + Vector3(0, R, 0), 26, 5.0 + R * 2.0, Vector3.ZERO, 7.0 + R); for i in 12: splat(pos.x, pos.z, R * 2.0 + randf_range(3.0, 5.0), 8 + i % 4, i / 12.0 * TAU, 1.0, i % 2 == 0)
 var upsc := false; var wlow := 1.0; var slo := 1.0; var holding := false; var slv := Vector3(); var slp := Vector3(); var NOB := PackedFloat32Array(); var bites := 5; var dies := 3; var nchew := 0; var nspk := 0; var nstk := 0; var nwst := 0; var calt := 8.0; var lus := 0; var fsum := 0.0; var fpsn := 60.0; var badn := 0
 var home := 0; var burst_t := 0.0; var wcd := 0.0; var wph := 0.0; var clk := 0.0
+var ahead: Array = []; var kept: Array = []; var aht := 0.0
+func scout(): # start fetching the next place now, so breaking into it never stops the picture
+	ahead.clear(); kept.clear(); if pi >= Place.D.size() - 1: return
+	var d = Place.D[pi + 1]; for a in ["", "_n", "_r"]: ahead.append("res://tex/%s%s.png" % [d.fl, a])
+	var seen_ = {}; for c in d.cast + [d.boss]: if not seen_.has(c): seen_[c] = true; for a in ["_pos.res", "_nor.res", ".png", "_n.png", ".res"]: ahead.append("res://people/%s%s" % [c, a])
+	for k in Place.NEED[pi + 1]: if not pl.kits.has(k): ahead.append("kit:" + k)
+	aht = 2.0
+func fetch(dt: float): # one small thing at a time, off to the side
+	aht -= dt; if ahead.is_empty() or aht > 0.0: return
+	aht = 0.15; var p = ahead[0]
+	if p is Array: # the light versions, a sixth of a person at a time
+		ahead.pop_front(); if subs.has(p[0]): return
+		pre[p[0]].append(part_of(p[0], p[1])); if pre[p[0]].size() == 1 + bodies[p[0]].parts.size(): subs[p[0]] = pre[p[0]]; pre.erase(p[0])
+		return
+	if p.begins_with("kit:"): var n = p.substr(4).rstrip("0123456789"); pl.kit(n, int(p.substr(4 + n.length()))); ahead.pop_front(); return
+	match ResourceLoader.load_threaded_get_status(p):
+		ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
+		ResourceLoader.THREAD_LOAD_LOADED:
+			kept.append(ResourceLoader.load_threaded_get(p)); ahead.pop_front(); var c = p.get_file().get_basename(); if p.begins_with("res://people/") and p.ends_with(".res") and bodies.has(c) and not subs.has(c): subs_todo(c)
+		ResourceLoader.THREAD_LOAD_FAILED: ahead.pop_front()
+		_: if ResourceLoader.load_threaded_request(p) != OK: ahead.pop_front()
+func subs_todo(c: String): pre[c] = []; for ix in [bodies[c].lo] + bodies[c].parts: ahead.append([c, ix])
+var pre := {}
+func part_of(c: String, ix) -> ArrayMesh: var ar = load("res://people/%s.res" % c).surface_get_arrays(0); ar[Mesh.ARRAY_INDEX] = ix; var am = ArrayMesh.new(); am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ar); return am
 func onward(): # too big for here: smash straight through into the next place, same body, same run
 	pi += 1; ps.clear(); gibs.clear(); offal.clear(); ropes.clear(); teth.clear(); pools.clear(); shards.clear(); trail.clear(); mash.clear(); mashn = 0; gush.clear(); rings.clear(); aimn = 0; dn = 0; tong.t = -1.0; tong.got = []
 	for a in arms: a.p = null; a.mate = null; a.m = 0; a.cd = 0.3
-	enter(); blood.wipe = true; gorge = maxf(FULL[pi] * 1.25, raw() * 1.08); R = girth(); r0 = R; ex = 0; rush = false; goaln = 0; while tall >= mark(goaln) and goaln < 12: goaln += 1
+	enter(); scout(); blood.wipe = true; gorge = maxf(FULL[pi] * 1.25, raw() * 1.08); R = girth(); r0 = R; ex = 0; rush = false; goaln = 0; while tall >= mark(goaln) and goaln < 12: goaln += 1
 	bits.clear(); life = minf(lmax, life + 6.0); pos = Vector3(0, 0, 4); look = pos; vel = Vector3(); spawn = 0.0; for i in int(pack() * 0.9): person(false)
 	cdist += 12.0 + R * 4.0; note("You burst into " + Place.D[pi].n.to_lower(), 2.4, pos, 36); flash = 1.0; shake = 0.9; kick = 2.4; wob = 3.5; onlens(6); sfx.play("burst", 4, 0.7); sfx.play("scream", 2); buzz(220)
 func expand(): # the walls cannot hold you: the map gets bigger and a crowd pours in through the hole
@@ -167,7 +191,7 @@ func smash(q): # you are big enough now: furniture, cars and people fly together
 	pg.fill(-1); for i in pl.props.size(): var w = pl.props[i]; for ix in range(int((w.x - w.r + 36.1) * 1.2), int((w.x + w.r + 36.9) * 1.2) + 1): for iz in range(int((w.z - w.r + 36.1) * 1.2), int((w.z + w.r + 36.9) * 1.2) + 1): if ix >= 0 and iz >= 0 and ix < GW and iz < GW: pg[ix + GW * iz] = i
 	if q.kind == "tower": topple(q)
 	var o = Vector3(q.x, q.h * 0.5, q.z); var car = q.kind in ["car", "taxi", "police"]; var n = 10 + int(q.r * 8); mass += 0.05 * q.need; loot(q, car); sfx.play("crunch", 3, 0.6); sfx.play("thud", 2, 0.8); shake = minf(0.6, shake + 0.12 * q.need); stop = maxf(stop, 0.02); buzz(25)
-	if not fast: for i in n: var a = randf() * TAU; var s = randf_range(0.08, 0.42) * minf(1.6, q.r); junk.append([o + Vector3(cos(a) * q.r * 0.6, randf_range(-0.4, 0.5) * q.h, sin(a) * q.r * 0.6), Vector3(cos(a) * randf_range(1.5, 6), randf_range(2, 6.5), sin(a) * randf_range(1.5, 6)) + vel * 0.5, Basis.from_euler(Vector3(a, a * 2, a * 3)), Vector3(s, s * randf_range(0.12, 0.6), s * randf_range(0.5, 1.6)), q.cols.pick_random(), 0.0])
+	if not fast: for i in n: var a = randf() * TAU; var s = randf_range(0.08, 0.42) * minf(1.6, q.r) * (0.38 if q.kind == "tower" else 1.0); junk.append([o + Vector3(cos(a) * q.r * 0.6, randf_range(-0.4, 0.5) * q.h, sin(a) * q.r * 0.6), Vector3(cos(a) * randf_range(1.5, 6), randf_range(2, 6.5), sin(a) * randf_range(1.5, 6)) + vel * 0.5, Basis.from_euler(Vector3(a, a * 2, a * 3)), Vector3(s, s * randf_range(0.12, 0.6), s * randf_range(0.5, 1.6)), q.cols.pick_random(), 0.0])
 	while junk.size() > 150: junk.pop_front()
 	if q.kind == "tank": # what was in the tank eats people too
 		sfx.play("pop", 3, 0.6); spray(o, 60, 4.0, Vector3.ZERO, 3.5, 1); for i in 4: splat(q.x + randf_range(-0.8, 0.8), q.z + randf_range(-0.8, 0.8), randf_range(1.8, 3.2), randi() % 8, -99.0, 1.0, true)
@@ -205,7 +229,7 @@ func body():
 	var mw = StandardMaterial3D.new(); mw.albedo_color = Color(0.16, 0.006, 0.01); mw.roughness = 0.1; inst("maw", e, mw, 8, false); var bm = StandardMaterial3D.new(); bm.vertex_color_use_as_albedo = true; bm.roughness = 0.12; var bo = ShaderMaterial.new(); bo.shader = load("res://src/meat.gdshader"); bo.set_shader_parameter("fleshh", load("res://tex/flesh_h.png")); bo.set_shader_parameter("grain", 0.7); inst("boil", e, bo, 32, false, true); var jb = BoxMesh.new(); jb.size = Vector3.ONE; var jm = StandardMaterial3D.new(); jm.vertex_color_use_as_albedo = true; jm.roughness = 0.4; inst("junk", jb, jm, 152, true, true)
 	var tube = CylinderMesh.new(); tube.top_radius = 1; tube.bottom_radius = 1; tube.height = 1; tube.radial_segments = 12; tube.rings = 26; tube.cap_top = false; tube.cap_bottom = false; tm_arm = ShaderMaterial.new(); tm_arm.shader = load("res://src/tube.gdshader"); tm_gut = tm_arm.duplicate(); for m in [tm_arm, tm_gut]: m.set_shader_parameter("flesh", load("res://tex/flesh.png")); m.set_shader_parameter("fleshh", load("res://tex/flesh_h.png"))
 	tm_gut.set_shader_parameter("tint", Color(1.0, 0.62, 0.58)); tm_gut.set_shader_parameter("knob", 0.32); tm_gut.set_shader_parameter("slick", 0.08); inst("arm", tube, tm_arm, 14); inst("gut", tube, tm_gut, 150); tm_vine = tm_gut.duplicate(); tm_vine.set_shader_parameter("tint", Color(0.50, 0.47, 0.33)); tm_vine.set_shader_parameter("lit", 0.0); inst("vine", tube, tm_vine, 40)
-	for q in [["stump", Gore.stump(), 0.6, 190], ["cage", Gore.cage(), 4.0, 30], ["coil", Gore.coil(), 4.0, 44], ["organ", Gore.organ(), 4.0, 44]]: var mm_ = ShaderMaterial.new(); mm_.shader = load("res://src/meat.gdshader"); mm_.set_shader_parameter("fleshh", load("res://tex/flesh_h.png")); mm_.set_shader_parameter("grain", q[2]); meats.append(mm_); inst(q[0], q[1], mm_, q[3], false)
+	for q in [["stump", Gore.stump(), 0.6, 190], ["collar", Gore.collar(), 0.5, 40], ["cage", Gore.cage(), 4.0, 30], ["coil", Gore.coil(), 4.0, 44], ["organ", Gore.organ(), 4.0, 44]]: var mm_ = ShaderMaterial.new(); mm_.shader = load("res://src/meat.gdshader"); mm_.set_shader_parameter("fleshh", load("res://tex/flesh_h.png")); mm_.set_shader_parameter("grain", q[2]); mm_.set_shader_parameter("dry", {"collar": 1.0, "organ": 0.7}.get(q[0], 0.0)); meats.append(mm_); inst(q[0], q[1], mm_, q[3], false)
 	var d = SphereMesh.new(); d.radius = 1; d.height = 2; d.radial_segments = 8; d.rings = 5; var dm = StandardMaterial3D.new(); dm.roughness = 0.20; var ga = d.get_mesh_arrays(); var gv: PackedVector3Array = ga[Mesh.ARRAY_VERTEX]; for i in gv.size(): var q = gv[i]; gv[i] = q * (0.62 + 0.34 * sin(q.x * 4.1 + 1.0) * sin(q.y * 3.3 + 2.0) + 0.30 * sin(q.z * 5.2 + q.x * 2.0)) * Vector3(1.0, 1.25, 0.72)
 	ga[Mesh.ARRAY_VERTEX] = gv; var gm = ArrayMesh.new(); gm.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ga); var gt = SurfaceTool.new(); gt.create_from(gm, 0); gt.generate_normals(); gm = gt.commit()
 	dm.vertex_color_use_as_albedo = true; inst("drop", gm, dm, DM, false, true)
@@ -229,7 +253,7 @@ func wipe(): # a brand new body
 var menu: Menu
 func start():
 	if labor > 0: deliver()
-	calt = 8.0; birth = 0.0; labor = 0.0; home = pi; enter(); title = 2.6; mode = "run"; web.visible = false; blood.wipe = true; ps.clear(); gibs.clear(); offal.clear(); arms.clear(); ropes.clear(); pools.clear(); shards.clear(); trail.clear(); dn = 0; tt = 0; panic = false; lmax = 26.0 + 4 * lv("heart"); life = lmax; pos = Vector3(0, 0, [2.6, 6.0, 5.0, 7.5, 6.5, 0.0][pi]); look = pos; vel = Vector3(); mass = [0.45, 0.7, 1.0, 1.6, 2.4, 1.6][pi]; var rb0 = 0.5 * pow(mass, 0.44); mass *= 1.0 + 0.04 * blv(); blv0 = blv(); R = girth(); Rv = R; gorge = FULL[pi] * 1.25; trophies = 0; Q = Basis(); wob = 0; bile = 0; kills = 0; kg = 0; combo = 0; comt = 0; chain = 0; chaint = 0; ending = 0; fin = false; spawn = 0; tier = 0; given = 0; teth.clear(); feed.clear(); fly.clear(); pkn = 0; calls.clear(); wreck = 0; wrecks = 0; S = 1.0; hgt = 0; fallen.clear(); hero = 3.0; mash.clear(); mashn = 0; mrun = 0; coat = 0.0; huds.clear(); hudt = 3.0; aimn = 0; gush.clear(); r0 = (R + rb0) * 0.5; taste = ""; skn = 0; dep = 0.0; depq = 0.0; depb = 0; deeds = {}; past.clear(); ldeed = ""; ldt = 0.0; burst_t = 0.0; wcd = 0.0; rings.clear(); gain = 0.0; rush = false; goals(); limbs = 0; lgot = 0; frn = 0; mad = 0.0; surge = 0.0; lead = Vector3(); bonus = 0; trophies = 0; tong.t = -1.0; tong.cd = 3.0; cdist = 8.0; drag = Vector2(); pops.clear(); lens.clear(); heap.visible = true; cam.v_offset = 0
+	calt = 8.0; birth = 0.0; labor = 0.0; home = pi; enter(); scout(); title = 2.6; mode = "run"; web.visible = false; blood.wipe = true; ps.clear(); gibs.clear(); offal.clear(); arms.clear(); ropes.clear(); pools.clear(); shards.clear(); trail.clear(); dn = 0; tt = 0; panic = false; lmax = 26.0 + 4 * lv("heart"); life = lmax; pos = Vector3(0, 0, [2.6, 6.0, 5.0, 7.5, 6.5, 0.0][pi]); look = pos; vel = Vector3(); mass = [0.45, 0.7, 1.0, 1.6, 2.4, 1.6][pi]; var rb0 = 0.5 * pow(mass, 0.44); mass *= 1.0 + 0.04 * blv(); blv0 = blv(); R = girth(); Rv = R; gorge = FULL[pi] * 1.25; trophies = 0; Q = Basis(); wob = 0; bile = 0; kills = 0; kg = 0; combo = 0; comt = 0; chain = 0; chaint = 0; ending = 0; fin = false; spawn = 0; tier = 0; given = 0; teth.clear(); feed.clear(); fly.clear(); pkn = 0; calls.clear(); wreck = 0; wrecks = 0; S = 1.0; hgt = 0; fallen.clear(); hero = 3.0; mash.clear(); mashn = 0; mrun = 0; coat = 0.0; huds.clear(); hudt = 3.0; aimn = 0; gush.clear(); r0 = (R + rb0) * 0.5; taste = ""; skn = 0; dep = 0.0; depq = 0.0; depb = 0; deeds = {}; past.clear(); ldeed = ""; ldt = 0.0; burst_t = 0.0; wcd = 0.0; rings.clear(); gain = 0.0; rush = false; goals(); limbs = 0; lgot = 0; frn = 0; mad = 0.0; surge = 0.0; lead = Vector3(); bonus = 0; trophies = 0; tong.t = -1.0; tong.cd = 3.0; cdist = 8.0; drag = Vector2(); pops.clear(); lens.clear(); heap.visible = true; cam.v_offset = 0
 	for m in meats: m.set_shader_parameter("lift", 0.0)
 	eatp = true; going = false; bits.clear(); stk.clear(); goaln = 0; tall = 0.0; kickt = 0.0; bitc = 0; gpop = 0.0; opened = false; HX = Place.D[pi].hx; HZ = Place.D[pi].hz; ZB = -13.0 if pi == 2 else -HZ + 0.4; if pi != 5: blood.H = maxf(HX, HZ) * room(EXR.size()); fmat.set_shader_parameter("half_size", Vector2(blood.H, blood.H)); fmat.set_shader_parameter("sc", Place.D[pi].sc)
 	if pi == 0: shrink(); replot()
@@ -450,7 +474,7 @@ func swallow(p: P):
 	fear(); if p.boss and R < 1.5 and p.st != HELD: shove(p); return
 	eat(p); var d = Vector3(p.x - pos.x, 0, p.z - pos.z); d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD; bump(d, 0.34); buzz(9)
 	if wcd <= 0.0 and p.st < LIVE and not p.boss and p.mask & 13 == 13: # halfway in, and still alive
-		if nwst < 1 + int(R > 2.4): nwst += 1; p.st = WAIST; p.t = 0.0; p.n = 0; p.a = atan2(d.x, d.z); p.bl = 0.12; p.me = 0.0; p.cut = 0.90; p.mask = 63; p.dg = 0.0; wcd = 1.2; sfx.play("squelch", 3, 0.7); sfx.play("scream", 2, 0.95); spray(Vector3(p.x, 0.5, p.z), 30, 2.4, d * 2.0); buzz(40); return
+		if nwst < 1 + int(R > 2.4): nwst += 1; p.st = WAIST; p.t = 0.0; p.n = 0; p.a = atan2(d.x, d.z); p.bl = 0.30; p.me = 0.08; p.cut = 0.90; p.mask = 63; p.dg = 0.0; wcd = 1.2; sfx.play("squelch", 3, 0.7); sfx.play("scream", 2, 0.95); spray(Vector3(p.x, 0.5, p.z), 30, 2.4, d * 2.0); buzz(40); return
 	var ch = nchew
 	if stg >= 3 and p.st != SWELL: for i in 1 + int(stg >= 5): if randf() < 0.7: limb(p, Vector3(p.x, p.y + 1.1, p.z), d)
 	var free = -1; for i in DB.maws(lv("maw")): if not ch & (1 << i): free = i; break
@@ -529,7 +553,7 @@ func shrink(): # you begin as something somebody should have stepped on
 # what is lying about before you can eat anybody: [mesh, length in metres, how much it feeds you, limb]
 const BITS = [["tooth", 0.05, 0.030, 0], ["claw", 0.09, 0.036, 0], ["eye", 0.075, 0.040, 0], ["organ", 0.15, 0.055, 0], ["head", 0.26, 0.095, HEAD], ["coil", 0.30, 0.085, 0], ["arm", 0.38, 0.12, AL], ["cage", 0.42, 0.12, 0], ["leg", 0.52, 0.16, LL]]
 func litter(near: float): # laid in trails, so there is always a line to follow
-	var sz = size_m(); var ok = []; for i in BITS.size(): if BITS[i][1] < sz * 1.25 and BITS[i][1] > sz * 0.10: ok.append(i)
+	var sz = size_m(); var ok = []; for i in BITS.size(): if BITS[i][1] < sz * (1.25 if randf() < 0.8 else 3.2) and BITS[i][1] > sz * 0.10: ok.append(i)
 	if ok.is_empty(): return
 	var k = ok.pick_random(); if randf() < 0.55: k = maxi(k, ok.pick_random()) # lean towards the biggest you can manage
 	var a = randf() * TAU; var l = randf_range(near, 11.0); var x = pos.x + cos(a) * l; var z = pos.z + sin(a) * l; var h = randf() * TAU
@@ -604,7 +628,7 @@ func city(dt: float): # New York shrinks round you as you grow, the way a real o
 				for i in 7: var a = randf() * TAU; var l = rr * randf_range(0.8, 1.9) + 0.8; splat(b.position.x + cos(a) * l, b.position.z + sin(a) * l, randf_range(1.0, 1.6) + rr * 0.45, 8 + randi() % 4, a)
 		if not fast and dn < DM - 30 and randf() < dt * 45: spray(b.position + Vector3(randf_range(-0.6, 0.6) * b.scale.x, b.scale.y * randf_range(0.2, 0.9), randf_range(-0.6, 0.6) * b.scale.z), 12, 4.0, Vector3.ZERO, 2.0)
 		if u >= 1.0 and (not t[4] or t[1] > 1.7): b.queue_free(); t[5] = true; if t[4]: t[4].queue_free()
-	fallen = fallen.filter(func(t): return not t[5])
+	fallen = fallen.filter(func(t): return not t[5]); if pl.hose: pl.hose.surface_get_material(0).set_shader_parameter("me", Vector3(pos.x, pos.z, Rv))
 func loot(q, car: bool): # breaking things pays, and pays more the longer you keep it up
 	wreck += 1; wrecks += 1; wreckt = 3.0; var v = 90.0 * Place.D[pi].w * DB.worth(lv("gut")) * mult() * maxf(0.6, minf(q.need, 6.0)) * (1.0 + 0.15 * (wreck - 1)) * tally(q.kind); var jack = (q.kind == "slot" and randf() < 0.22) or (q.kind == "cart" and randf() < 0.1)
 	if jack: v *= 12.0; note("Jackpot", 1.8, Vector3(q.x, 2.4, q.z), 46); sfx.play("frenzy", 1, 1.0); bile = 1.0; buzz(100); if not fast: for i in 40: var a = randf() * TAU; junk.append([Vector3(q.x, 1.4, q.z), Vector3(cos(a) * randf_range(1, 6), randf_range(4, 9), sin(a) * randf_range(1, 6)), Basis(Vector3.UP, a), Vector3(0.13, 0.03, 0.13), Color(0.95, 0.62, 0.12), 0.0])
@@ -784,6 +808,7 @@ func perf(_dt): # the screen runs at 60. hold that, and only then spend what is 
 		badn = 0; calm = calm + 1 if bad < 0.02 else 0
 		if calm > 12 and v.scaling_3d_scale < top3d - 0.01: calm = 0; v.scaling_3d_scale = top3d
 func sim(dt: float):
+	if not fast: fetch(dt)
 	tt += dt; odd = not odd; shake *= exp(-7 * dt); kick *= exp(-5 * dt); wob *= exp(-3.4 * dt); hintt -= dt; if comt > 0: comt -= dt; if comt <= 0: combo = 0; skn = 0
 	if pkt > 0: pkt -= dt; if pkt <= 0: pkn = 0
 	if chaint > 0: chaint -= dt; if chaint <= 0: chain = 0
@@ -1158,7 +1183,7 @@ func draw_world(dt: float):
 	var c = Vector3(pos.x, Rv * 0.80, pos.z); var t = tt; var den = mode == "den"; var on = ending <= 0
 	var vx0 = look.x - cdist * 0.42 - 2.5; var vx1 = look.x + cdist * 0.42 + 2.5; var vz0 = look.z - cdist * 1.25 - 3; var vz1 = look.z + cdist * 0.62 + 3
 	var wd = Vector3.ZERO; for p in ps: if p.st == WAIST: wd = Vector3(sin(p.a), 0.15, cos(p.a)).normalized() # nothing else hangs where someone is trying to climb out
-	var ten: Array = []; var nten = 0; for m in pinm: m.set_shader_parameter("ball", maxf(0.5, Rv))
+	var ten: Array = []; var nten = 0; var ncol = 0; for m in pinm: m.set_shader_parameter("ball", maxf(0.5, Rv))
 	for p in ps:
 		if p.st < HELD and (p.x < vx0 or p.x > vx1 or p.z < vz0 or p.z > vz1): continue
 		var b: Basis; var o: Vector3; var f0: float; var f1: float; var mx: float; var fr: float; var clip := 2; var sw = p.sw
@@ -1177,7 +1202,7 @@ func draw_world(dt: float):
 			STUCK:
 				s *= 1.0 + maxf(0.0, Rv - 1.4) * 0.45 * minf(1.0, p.t * 3.0); var d = Q * p.d; var e = clampf(p.t / 0.32, 0.0, 1.0); if (d.y < -0.78 or d.dot(wd) > 0.62) and e >= 1.0: p.o = c + d * Rv; continue
 				var q = p.t / p.dg; var up = (Q * Vector3(sin(p.tw), cos(p.tw) * 0.7, cos(p.tw * 1.7))); up = (up - d * up.dot(d)).normalized(); var lie = Basis(up.cross(d), up, d)
-				var sink = -0.05 - 0.36 * q * q * (1.0 + 0.1 * sin(t * 9.0 + p.tw)); var yy = 0.92 * s; o = c + d * (Rv + sink * s) - up * yy; b = lie.scaled_local(Vector3(s, s, s)); p.o = c + d * Rv; sw = -1.0
+				var sink = -0.05 - 0.36 * q * q * (1.0 + 0.1 * sin(t * 9.0 + p.tw)); var yy = 0.92 * s; o = c + d * (Rv + sink * s) - up * yy; b = lie.scaled_local(Vector3(s, s, s)); p.o = c + d * Rv; sw = -1.0; if e >= 1.0 and ncol < 40: var gr = minf(1.0, (p.t - 0.32) * 4.0); setm("collar", ncol, Basis(up.cross(d) * 0.20 * s, d * 0.17 * s * gr, up * 0.36 * s), c + d * Rv * 0.94); ncol += 1
 				if e < 1.0: # yanked off their feet, stretching, then slapped flat against you
 					if p.px == 0.0: p.px = 1.0; p.vx = p.x; p.vz = p.z
 					var g = e * e * (3.0 - 2.0 * e); var str = sin(e * PI); var mid0 = Vector3(p.vx, p.y, p.vz) + p.b.y * yy; var mid = mid0.lerp(c + d * (Rv + sink * s), g) + Vector3(0, 0.35 * str, 0); var away = mid - c; var al = away.length(); var keep = Rv * 1.04 + 0.10 * str
@@ -1188,7 +1213,7 @@ func draw_world(dt: float):
 			WAIST:
 				var u = fposmod(p.t, 1.0); var out = smoothstep(0.0, 0.16, u) * (1.0 - smoothstep(0.82, 1.0, u)); s = waistsz(p); var hd = Vector3(sin(p.a), 0, cos(p.a)); var th = sin(t * 11.0 + p.tw) * 0.10 + sin(t * 17.0) * 0.05
 				var ax = (hd + Vector3.UP * (0.24 + 0.20 * sin(t * 4.3) * out) + Vector3(hd.z, 0, -hd.x) * th * 2.5).normalized(); var fr_ = (Vector3.UP * 0.75 + hd * -0.35 + Vector3(0, 0, 0.35)); fr_ = (fr_ - ax * fr_.dot(ax)).normalized()
-				b = Basis(ax.cross(fr_), ax, fr_).scaled_local(Vector3(s, s, s)); var hip = Vector3(pos.x, 0.14 * s + Rv * 0.26, pos.z) + hd * Rv * 1.02 - ax * (1.0 - out) * 0.95 * s; o = hip - b.y * 0.95; p.o = hip + ax * 0.4 * s; p.b = b.orthonormalized(); f1 = f0 if u < 0.02 else f1
+				b = Basis(ax.cross(fr_), ax, fr_).scaled_local(Vector3(s, s, s)); var hip = Vector3(pos.x, 0.14 * s + Rv * 0.26, pos.z) + hd * Rv * 1.02 - ax * (1.0 - out) * 0.95 * s; o = hip - b.y * 0.95; p.o = hip + ax * 0.4 * s; p.b = b.orthonormalized(); f1 = f0 if u < 0.02 else f1; if ncol < 40: var cs = 0.165 * s; setm("collar", ncol, upto((ax + hd * 0.6).normalized(), 0.4).scaled_local(Vector3(cs, cs * (0.9 + 0.5 * out), cs)), Vector3(pos.x, 0.14 * s + Rv * 0.26, pos.z) + hd * Rv * 0.95); ncol += 1
 				var sd = b.x.normalized(); for z in 2: if nten < 26: var sg = -1.0 if z else 1.0; var rt = Vector3(pos.x, 0.14 * s + Rv * 0.26, pos.z) + hd * Rv * 0.92 + sd * sg * 0.34 * s; ten.append([rt, hip + ax * (0.03 + 0.05 * z) * s + sd * sg * 0.18 * s + fr_ * 0.13 * s, hip + ax * (0.05 + 0.07 * z) * s - sd * sg * 0.10 * s + fr_ * 0.12 * s, 0.022 * s, p.tw + z]); nten += 1
 			SPIKED:
 				var d = Q * p.d; if d.y < -0.7: p.o = c + d * Rv; continue
@@ -1207,7 +1232,7 @@ func draw_world(dt: float):
 	for g in gibs:
 		if g.lump > 0: setm("drop", lump, Basis().scaled(Vector3.ONE * g.lump), g.p, Color(0.35, 0.03, 0.03)); lump += 1; continue
 		var gs = g.sc * (1.0 + (gsz() - 1.0) * clampf(g.t * 3.0, 0.0, 1.0)); var fr = fposmod(g.f + (g.t * (28.0 if g.crawl > 0 or g.pull > 0 else 10.0) if not g.on or g.crawl > 0 or g.pull > 0 else 0.0), NF); var fi = floorf(fr); put(g.k, g.b.scaled_local(Vector3(gs * (1.12 if g.flat < 1 else 1.0), gs * (1.06 if g.flat < 1 else 1.0), gs * g.flat)), g.p + Vector3(0, 0.1 * (gs - g.sc), 0) - g.b.y * g.cy * gs, NR + ND + fi, NR + ND + fmod(fi + 1, NF), fr - fi, g.cut, 0.72, g.me, 0, g.mask)
-	var nj = 0; for q in junk: setm("junk", nj, q[2].scaled_local(q[3]), q[0], q[4].lerp(Color(0.10, 0.008, 0.008), 0.78)); nj += 1
+	var nj = 0; for q in junk: setm("junk", nj, q[2].scaled_local(q[3]), q[0], q[4].lerp(Color(0.17, 0.010, 0.010), 0.80)); nj += 1
 	done("junk", nj)
 	# your body
 	var inv = Q.inverse(); heap.position = c; heap.visible = Rv > 0.05 and on; hm.set_shader_parameter("R", Rv); hm.set_shader_parameter("wob", wob); hm.set_shader_parameter("tm", t); hm.set_shader_parameter("q", inv); slv += ((vel * 0.62 - slp) * 95.0 - slv * 7.5) * minf(dt, 0.034); slp += slv * minf(dt, 0.034); hm.set_shader_parameter("vel", slp); hm.set_shader_parameter("bump", bumps); hm.set_shader_parameter("gorge", bile); hm.set_shader_parameter("coat", maxf(coat, 0.3)); fmat.set_shader_parameter("aim", Vector4(aim.x, aim.z, blast(), 1.0) if bile >= 1.0 and aimn > 3 and mode == "run" else Vector4(0, 0, 0, 0))
@@ -1216,16 +1241,17 @@ func draw_world(dt: float):
 		var tot = total(); var cp = cam.position
 		for i in mini(46, 3 + int(tot * 0.75) + tier * 2):
 			var ld = Vector3(sin(i * 2.4) * cos(i * 1.31), sin(i * 1.31) * 0.95 + 0.18, cos(i * 2.4) * cos(i * 1.31)).normalized(); var d = Q * ld; if d.y < -0.4: continue
-			var r = Rv * (0.085 + 0.075 * fmod(i * 0.37, 1.0)) * (0.75 + 0.35 / (Rv + 0.4)) * (1.0 + 0.7 * birth); var o = c + d * Rv * 0.955; var blink = 0.1 if sin(t * 0.9 + i * 4.1) > 0.985 else 1.0; var e = ((cp - o).normalized() * 0.75 + d * 0.9 + (Vector3(sin(t * 1.7 + i), 0, cos(t * 1.3 + i * 2)) * 0.22 if laugh <= 0 else Vector3(sin(t * 13.0 + i * 1.7), 0, cos(t * 13.0 + i * 1.7)) * 0.75)).normalized(); setm("eye", ne, upto(e).scaled_local(Vector3(r, r * (1.0 + 0.12 * wob), r * blink)), o); ne += 1
+			var r = Rv * (0.050 + 0.115 * pow(fmod(i * 0.37 + 0.2, 1.0), 1.6)) * (0.75 + 0.35 / (Rv + 0.4)) * (1.0 + 0.7 * birth); var o = c + d * Rv * 0.955; var blink = 0.1 if sin(t * 0.9 + i * 4.1) > 0.985 else 1.0; var e = ((cp - o).normalized() * (0.75 if i % 3 else 0.2) + d * 0.9 + Vector3(sin(i * 2.3), 0.3 * cos(i * 3.1), cos(i * 1.7)) * (0.30 if i % 3 else 0.7) + (Vector3(sin(t * 1.7 + i), 0, cos(t * 1.3 + i * 2)) * 0.22 if laugh <= 0 else Vector3(sin(t * 13.0 + i * 1.7), 0, cos(t * 13.0 + i * 1.7)) * 0.75)).normalized(); setm("eye", ne, upto(e).scaled_local(Vector3(r, r * (1.0 + 0.12 * wob), r * blink)), o); ne += 1
 		for i in maxi(1, DB.maws(lv("maw"))):
 			var d = mdir(i); var ch: P = null; for p in ps: if p.st == CHEW and p.slot == i: ch = p
 			var op = (0.45 + 0.55 * absf(cos(ch.t / 0.17 * PI))) if ch else ((0.35 + 0.65 * absf(sin(t * 25.0 + i))) if laugh > 0 else 0.5 + 0.35 * sin(t * (4 + i) + i * 2)); var r = Rv * ((0.36 if i == 0 else 0.29) if lv("maw") > 0 else 0.24) + (0.12 if ch else 0.0); r *= 1.0 + (0.8 if born == "maw" else 0.25) * birth; var b = upto(d); var o = c + d * Rv * 0.96
-			setm("maw", nm, b.scaled_local(Vector3(r * 1.1, r * 0.4, r * (0.35 + 0.55 * op))), o); nm += 1; var n = 20 if i == 0 else 15
-			for ring in 3: for j in n: var a = (j + ring * 0.5) / n * TAU + 0.05 * sin(j * 5.3 + i); var q = 1.0 - ring * 0.21; var lp = Vector3(cos(a) * r * 1.02 * q, r * (0.30 - ring * 0.2), sin(a) * r * (0.32 + 0.55 * op) * q); var dn2 = (b * Vector3(-cos(a) * 0.55, 0.62, -sin(a) * (0.5 + 0.7 * (1.0 - op)))).normalized(); var L = r * (0.40 + 0.22 * fmod(j * 0.618, 1.0)) * (1.0 - ring * 0.2) * 0.72; var tg = (b * Vector3(-sin(a), 0.0, cos(a) * (0.32 + 0.55 * op))).normalized(); dn2 = (dn2 + tg * 0.34 * sin(j * 7.7 + ring * 2.0)).normalized(); tg = (tg - dn2 * tg.dot(dn2)).normalized(); var rot_ = fmod(j * 0.37 + ring * 0.21 + i * 0.13, 1.0); if rot_ < 0.93: setm("tooth", nt, Basis(tg, dn2, tg.cross(dn2)).scaled_local(Vector3(r * (0.25 - 0.03 * ring), L, r * 0.24)), o + b * lp, bone.lerp(Color(0.62, 0.46, 0.22), rot_) if rot_ > 0.16 else Color(0.26, 0.17, 0.09)); nt += 1
+			setm("maw", nm, b.scaled_local(Vector3(r * 1.1, r * 0.4, r * (0.35 + 0.55 * op))), o); nm += 1; for z in 3: if ten.size() < 40: var x_ = (z - 1) * 0.52 + 0.08 * sin(t * 1.7 + z); var dz = 0.32 + 0.50 * op; ten.append([o + b * Vector3(x_ * r, r * 0.42, -dz * r), o + b * Vector3((x_ + 0.06 * sin(t * 3.0 + z)) * r, r * (0.36 - 0.10 * op), 0.0) + Vector3(0, -0.18 * r * op, 0), o + b * Vector3((x_ + 0.12) * r, r * 0.42, dz * r), 0.011 * r, i * 5.0 + z]) # spit, or something like it
+			var n = 20 if i == 0 else 15
+			for ring in 3: for j in n: var a = (j + ring * 0.5) / n * TAU + 0.05 * sin(j * 5.3 + i); var q = 1.0 - ring * 0.21; var lp = Vector3(cos(a) * r * 1.02 * q, r * (0.30 - ring * 0.2), sin(a) * r * (0.32 + 0.55 * op) * q); var dn2 = (b * Vector3(-cos(a) * 0.55, 0.62, -sin(a) * (0.5 + 0.7 * (1.0 - op)))).normalized(); var L = r * (0.24 + 0.52 * pow(fmod(j * 0.618 + ring * 0.4, 1.0), 1.4)) * (1.0 - ring * 0.2) * 0.72; var tg = (b * Vector3(-sin(a), 0.0, cos(a) * (0.32 + 0.55 * op))).normalized(); dn2 = (dn2 + tg * 0.34 * sin(j * 7.7 + ring * 2.0)).normalized(); tg = (tg - dn2 * tg.dot(dn2)).normalized(); var rot_ = fmod(j * 0.37 + ring * 0.21 + i * 0.13, 1.0); if rot_ < 0.88: setm("tooth", nt, Basis(tg, dn2, tg.cross(dn2)).scaled_local(Vector3(r * (0.17 + 0.13 * fmod(j * 0.417 + ring * 0.3, 1.0) - 0.03 * ring), L, r * 0.24)), o + b * lp, bone.lerp(Color(0.50, 0.40, 0.24), rot_) if rot_ > 0.24 else Color(0.17, 0.10, 0.055)); nt += 1
 		var nb = 0; for i in 5 * stg: # boils that fill and burst
 			var ld = Vector3(sin(i * 2.7 + 2) * cos(i * 1.7), sin(i * 1.7) * 0.8 + 0.3, cos(i * 2.7 + 2) * cos(i * 1.7)).normalized(); var d = Q * ld; if d.y < -0.3: continue
 			var u = fposmod(t * (0.16 + 0.05 * (i % 4)) + i * 0.37, 1.0); var br = Rv * (0.05 + 0.13 * u * u) * (1.0 + 0.05 * sin(t * 30 * u)); if u < 0.03 and mode == "run" and randf() < 0.35: spray(c + d * Rv * 1.08, 7, 1.0, d * 2.4, 1.6, 1)
-			setm("boil", nb, upto(d).scaled_local(Vector3(br, br * 0.75, br)), c + d * Rv * 0.98, Color(0.62, 0.30, 0.30).lerp(Color(0.78, 0.68, 0.50), u * u)); nb += 1
+			setm("boil", nb, upto(d).scaled_local(Vector3(br, br * 0.75, br)), c + d * Rv * 0.98, Color(0.36, 0.11, 0.12).lerp(Color(0.44, 0.36, 0.14), u * u)); nb += 1
 		done("boil", nb)
 		var tors := 0; var spd = vel.length(); wph += dt * (0.35 + spd * 0.75 / (0.6 + Rv * 0.5)); clk += dt * spd; if ending <= 0 and not den and kills > 0 and CH.size() > 1: # you walk on them now, and their knees go the wrong way
 			var hd = vel / spd if spd > 0.4 else Vector3(0, 0, 1); var nl = mini(3 + kills / 5, 10 - 2 * thrift); var ls = 0.42 + Rv * 0.68; if clk > 1.1 + Rv * 0.5: clk = 0.0; sfx.play("thud", -13, 1.7)
@@ -1242,7 +1268,7 @@ func draw_world(dt: float):
 			var ld = Vector3(sin(i * 2.39996 + 0.7) * cos(i * 1.7), sin(i * 1.7) * 0.75 + 0.20, cos(i * 2.39996 + 0.7) * cos(i * 1.7)).normalized(); var d = Q * ld; if d.y < -0.25: continue
 			var vw = (cp - c).normalized(); var se = d.dot(vw); if se < -0.35 or se > 0.66 or d.dot(wd) > 0.60 or tors >= mini(2 + kills / 6, 6 - thrift): continue
 			tors += 1; var pull = smoothstep(-0.35, -0.12, se) * (1.0 - smoothstep(0.50, 0.66, se)); var hs = (0.78 + Rv * 0.66 + maxf(0.0, Rv - 1.8) * 0.35) * (0.92 + 0.16 * fmod(i * 0.618, 1.0)) * (1.0 + 0.03 * sin(t * 7.0 + i)); var up = (d - vw * d.dot(vw) * 0.90 + Vector3(sin(t * 3.1 + i * 2), 0, cos(t * 2.7 + i)) * 0.26).normalized(); var fz = cp - (c + d * Rv); fz = (fz - up * fz.dot(up)).normalized(); var hb = Basis(up.cross(fz), up, fz); var fr = fposmod(t * 17.0 + i * 5.0, NF); var fi = floorf(fr)
-			put(i % (CH.size() - 1), hb.scaled_local(Vector3.ONE * hs), c + d * Rv * 0.92 - hb.y * (0.98 + 0.55 * (1.0 - pull)) * hs, NR + ND + fi, NR + ND + fmod(fi + 1, NF), fr - fi, 0.90, 0.20 + 0.07 * (i % 3), 0.04 + 0.12 * float(i % 4 == 3), 0, TORSO | HEAD | (AL if i % 4 else 0) | (AR if i % 5 else 0))
+			put(i % (CH.size() - 1), hb.scaled_local(Vector3.ONE * hs), c + d * Rv * 0.92 - hb.y * (0.98 + 0.55 * (1.0 - pull)) * hs, NR + ND + fi, NR + ND + fmod(fi + 1, NF), fr - fi, 0.90, 0.27 + 0.08 * (i % 3), 0.07 + 0.12 * float(i % 4 == 3), 0, TORSO | HEAD | (AL if i % 4 else 0) | (AR if i % 5 else 0)); if ncol < 40: var cs = 0.160 * hs; setm("collar", ncol, upto((d * 0.75 + hb.y.normalized() * 0.5).normalized(), i * 1.0).scaled_local(Vector3(cs, cs * (0.6 + 0.7 * pull), cs)), c + d * Rv * 0.94); ncol += 1
 		if ending <= 0 and not den and CH.size() > 1 and kills > 0: # and their faces, which it kept, and grew
 			var vw = (cp - c).normalized(); var taken = 0; var bare = []; for q in CH.size() - 1: if not CH[q] in ["worker", "chef", "cop", "soldier"]: bare.append(q)
 			for i in (mini(6 + kills / 6, 13) if bare.size() else 0):
@@ -1263,7 +1289,7 @@ func draw_world(dt: float):
 		if tong.t >= 0 and tong.has("tip"): var s0 = c + tong.dir * Rv * 0.8; var s2: Vector3 = tong.tip; setm("arm", na, Basis(s0, (s0 + s2) * 0.5 + Vector3(0, -0.25 + 0.35 * sin(t * 26), 0), s2), Vector3(0.17 + Rv * 0.05, 0.13, 3.3)); na += 1
 	for i in CH.size(): var u: MultiMesh = pm[i]; u.visible_instance_count = pcnt[i]; if pcnt[i] > 0: rs.multimesh_set_buffer(u.get_rid(), pbuf[i])
 	for i in lmm.size(): var u: MultiMesh = lmm[i]; if u.visible_instance_count != lcnt[i] or lcnt[i] > 0: u.visible_instance_count = lcnt[i]; if lcnt[i] > 0: rs.multimesh_set_buffer(u.get_rid(), lbuf[i])
-	done("stump", nst)
+	done("stump", nst); done("collar", ncol)
 	for q in loose.eye: setm("eye", ne, q[0], q[1]); ne += 1
 	for q in loose.tooth: setm("tooth", nt, q[0], q[1], bone); nt += 1
 	for q in loose.claw: setm("claw", nc, q[0], q[1], Color(1, 1, 1)); nc += 1
@@ -1296,7 +1322,7 @@ func draw_world(dt: float):
 	if den:
 		cam.position = Vector3(0, 7.6, 14.2 - 1.1 * birth) + Vector3(sin(tt * 61.0), sin(tt * 53.0), 0) * shake * 0.12; cam.look_at(Vector3(0, web.look_y(), 3), Vector3.UP); key.position = Vector3(-4, 8, 8); key.look_at(Vector3(0, 0.8, 3), Vector3.UP); return
 	lead = lead.lerp(vel * 0.22, 1.0 - exp(-2.6 * dt)); var k = 1.0 - exp(-9.0 * dt); look = look.lerp(pos + lead, k); if burst_t > 0.0: burst_t -= dt; if burst_t <= 0.0: cdist += 3.0 + R * 1.6 # right up in it, then all the way out
-	cdist = lerpf(cdist, (lerpf(4.7, 6.0, clampf((S - TINY) / (1.0 - TINY), 0.0, 1.0)) + R * 3.3 + minf(R, 2.0) * 0.5 + maxf(0.0, R - 2.0) * 0.3 + (0.8 if mad > 0 else 0.0) + (5.0 * clampf((S - 2.0) / 12.0, 0.0, 1.0) if pi == 5 else 0.0)) * (0.72 if burst_t > 0.0 else 1.0), 1.0 - exp((-7.0 if burst_t > 0.0 else -2.2 if cdist < 7.5 + R * 3.3 + maxf(0.0, R - 2.0) * 0.3 else -1.5) * dt)); var D = cdist - kick * 0.6; var sk = shake * shake * 0.55; var j = Vector3(sin(tt * 61.0) + sin(tt * 37.0 + 1.0), sin(tt * 53.0 + 2.0) + sin(tt * 41.0), 0) * sk; cam.position = Vector3(look.x, D * 0.78, look.z + D * 0.63) + j; cam.look_at(Vector3(look.x, R * 0.55, look.z - 0.4) + j * 0.5, Vector3.UP); var far = maxf(0.0, R - 1.0); key.spot_range = 36.0 + far * 9.0; key.spot_angle = minf(56.0, 38.0 + far * 5.0); key.light_energy = Place.D[pi].key[1] * 0.62 * (1.0 + 2.2 * far); env.fog_density = 0.012 / (1.0 + 0.9 * far); env.ambient_light_energy = Place.D[pi].amb * 1.45 * (1.0 + 1.5 * minf(far, 2.0)); key.position = pos + Vector3(-5.5 - far, 13 + R + far, 4.5 + far); key.look_at(pos, Vector3(0, 0, -1))
+	cdist = lerpf(cdist, (lerpf(4.5, 5.3, clampf((S - TINY) / (1.0 - TINY), 0.0, 1.0)) + R * 3.3 + minf(R, 2.0) * 0.5 + maxf(0.0, R - 2.0) * 0.3 + (0.8 if mad > 0 else 0.0) + (5.0 * clampf((S - 2.0) / 12.0, 0.0, 1.0) if pi == 5 else 0.0)) * (0.72 if burst_t > 0.0 else 1.0), 1.0 - exp((-7.0 if burst_t > 0.0 else -2.2 if cdist < 7.5 + R * 3.3 + maxf(0.0, R - 2.0) * 0.3 else -1.5) * dt)); var D = cdist - kick * 0.6; var sk = shake * shake * 0.55; var j = Vector3(sin(tt * 61.0) + sin(tt * 37.0 + 1.0), sin(tt * 53.0 + 2.0) + sin(tt * 41.0), 0) * sk; cam.position = Vector3(look.x, D * 0.78, look.z + D * 0.63) + j; cam.look_at(Vector3(look.x, R * 0.55, look.z - 0.4) + j * 0.5, Vector3.UP); var far = maxf(0.0, R - 1.0); key.spot_range = 36.0 + far * 9.0; key.spot_angle = minf(56.0, 38.0 + far * 5.0); key.light_energy = Place.D[pi].key[1] * 0.62 * (1.0 + 2.2 * far); env.fog_density = 0.012 / (1.0 + 0.9 * far); env.ambient_light_energy = Place.D[pi].amb * 1.45 * (1.0 + 1.5 * minf(far, 2.0)); key.position = pos + Vector3(-5.5 - far, 13 + R + far, 4.5 + far); key.look_at(pos, Vector3(0, 0, -1))
 func overlay(W: float, H: float): # what lands on the glass
 	for l in lens:
 		l[3] -= get_process_delta_time(); l[1] += get_process_delta_time() * l[2] * 0.10; var k: int = l[4]; hud.draw_texture_rect_region(stamps, Rect2(l[0] * W - l[2] * 0.5, l[1] - l[2] * 0.5, l[2], l[2]), Rect2((k % 4) * 256 + 4, (k / 4) * 256 + 4, 246, 246), Color(0.34, 0.004, 0.01, clampf(l[3], 0, 1) * 0.8))
