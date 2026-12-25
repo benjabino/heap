@@ -12,8 +12,7 @@ func at(k) -> Vector2: var p = DB.U[k].p; return Vector2(size.x * 0.5 - 195.0 + 
 func look_y() -> float: return 1.0 - (0.5 - center().y / maxf(1.0, size.y)) * 11.0
 func center() -> Vector2: return Vector2(size.x * 0.5, 146.0 + (CY - 48.0) * ky())
 func show_up(n: String):
-	note = n; visible = true; t = 0.0; shown = maxf(0.0, g.save.kg - g.kg); tk = 0; pv = g.pi
-	var o = int(g.save.get("out", 0)); if o < Place.D.size() - 1 and g.save.kg >= Place.D[o + 1].c: pv = o + 1 # you can afford the way out: put it on the big button
+	note = n; visible = true; t = 0.0; shown = maxf(0.0, g.save.kg - g.kg); tk = 0; pv = int(g.save.get("out", 0)) if g.opened else g.pi # you outgrew the last one: the next is on the big button
 	for k in DB.U: if open(k) and not seen.has(k): seen.append(k); pop[k] = 1.6
 	var bc = 1e30; for k in DB.U: if open(k) and lv(k) < DB.U[k].max and cost(k) < bc: bc = cost(k); sel = k # start on the next thing within reach
 	if not open(sel): sel = "arms"
@@ -39,9 +38,7 @@ func _gui_input(e):
 			var out = int(g.save.get("out", 0)); var fx = (e.position.x - 18) / (size.x - 36)
 			if fx < 0.17 and pv > 0: pv -= 1; g.sfx.play("squelch", -10); return
 			if fx > 0.83 and pv < mini(Place.D.size() - 1, out + 1): pv += 1; g.sfx.play("squelch", -10); return
-			if pv > out:
-				if g.save.kg < Place.D[pv].c: g.sfx.play("thud", -8); return
-				g.save.kg -= Place.D[pv].c; g.save.out = pv; g.sfx.play("burst", 0, 1.2); g.sfx.play("giggle", 2, 0.8)
+			if pv > out: g.sfx.play("thud", -8); pv = out; return
 			g.pi = pv; g.save.at = pv; g.store(); hunt.emit()
 func _process(dt):
 	if not visible: return
@@ -83,12 +80,14 @@ func _draw():
 	draw_rect(Rect2(0, y - 28, W, 300), Color(0.02, 0.006, 0.008, 0.82)); txt(anton, u.n + ("" if l == 0 else "  %d/%d" % [l, u.max]), Vector2(W / 2, y + 8), 27, col_bone)
 	wraptx(body, ("Now: " + DB.text(sel, l)) if l > 0 else "", Vector2(24, y + 34), W - 48, 17, Color(0.72, 0.62, 0.56)); wraptx(bold, "Fully grown" if full else DB.text(sel, l + 1), Vector2(24, y + (74 if l > 0 else 50)), W - 48, 19, Color(1.0, 0.90, 0.80))
 	var ok = not full and g.save.kg >= cost(sel); var q = rb(); draw_rect(q, Color(0.66, 0.07, 0.06).lerp(Color(1, 0.5, 0.3), hot) if ok else Color(0.13, 0.04, 0.04)); txt(anton, "Fully grown" if full else (("Grow for " if l > 0 else "Mutate for ") + DB.fmt(cost(sel))), q.get_center() + Vector2(0, 9), 23, Color.WHITE if ok else Color(0.58, 0.45, 0.42))
-	q = rh(); var out = int(g.save.get("out", 0)); var lock = pv > out; var pay = lock and g.save.kg >= Place.D[pv].c; var ink = Color(0.22, 0.02, 0.02)
+	q = rh(); var out = int(g.save.get("out", 0)); var lock = pv > out; var pay = false; var ink = Color(0.22, 0.02, 0.02)
 	draw_rect(q, (Color(0.90, 0.36, 0.10) if pay else Color(0.17, 0.05, 0.045)) if lock else col_bone); if lock and not pay: ink = Color(0.72, 0.50, 0.42)
-	if lock: txt(anton, "Break into " + Place.D[pv].n.to_lower(), q.get_center() + Vector2(0, -1), 23, ink); txt(bold, DB.fmt(Place.D[pv].c), q.get_center() + Vector2(0, 21), 17, ink)
-	else: txt(anton, Place.D[pv].go, q.get_center() + Vector2(0, 10), 27, ink)
+	if lock: txt(anton, Place.D[pv].n, q.get_center() + Vector2(0, -1), 23, ink); txt(bold, "Get to %s in %s to open" % [g.mt(g.GOAL[pv - 1]), Place.D[pv - 1].n.to_lower() if pv != 5 else Place.D[pv - 1].n.to_lower()], q.get_center() + Vector2(0, 21), 15, ink)
+	else:
+		var bst = float(g.save.get("big", {}).get(str(pv), 0.0)); txt(anton, Place.D[pv].go, q.get_center() + Vector2(0, -1), 25, ink)
+		txt(bold, "Goal %s" % g.mt(g.GOAL[pv]) + ("" if bst <= 0.0 else "   Best %s" % g.mt(bst)), q.get_center() + Vector2(0, 21), 16, Color(0.55, 0.06, 0.04) if bst < g.GOAL[pv] else Color(0.40, 0.24, 0.02))
 	if pv > 0: var a = Vector2(q.position.x + 26, q.get_center().y); tri(a + Vector2(-9, 0), a + Vector2(8, -11), a + Vector2(8, 11), ink)
-	if pv < mini(Place.D.size() - 1, out + 1): var a = Vector2(q.end.x - 26, q.get_center().y); tri(a + Vector2(9, 0), a + Vector2(-8, -11), a + Vector2(-8, 11), Color(0.80, 0.16, 0.05) if not lock and g.save.kg >= Place.D[pv + 1].c and pv == out else ink)
+	if pv < mini(Place.D.size() - 1, out + 1): var a = Vector2(q.end.x - 26, q.get_center().y); tri(a + Vector2(9, 0), a + Vector2(-8, -11), a + Vector2(-8, 11), Color(0.80, 0.16, 0.05) if not lock and pv < out and float(g.save.get("big", {}).get(str(pv + 1), 0.0)) == 0.0 else ink)
 func txt(f: Font, s: String, p: Vector2, sz: int, c: Color): draw_string(f, Vector2(p.x - 400, p.y), s, HORIZONTAL_ALIGNMENT_CENTER, 800, sz, c)
 func wraptx(f: Font, s: String, p: Vector2, w: float, sz: int, c: Color): draw_multiline_string(f, p, s, HORIZONTAL_ALIGNMENT_CENTER, w, sz, 3, c)
 func L(pts: Array, w: float, c: Color): draw_polyline(PackedVector2Array(pts), c, w, true)

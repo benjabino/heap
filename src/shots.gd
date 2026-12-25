@@ -9,6 +9,8 @@ func drive():
 		if p.st < 4:
 			var c = 0; for q in g.ps: if q.st < 4 and absf(q.x - p.x) + absf(q.z - p.z) < 2.4: c += 1
 			var s = c * 1.1 - Vector2(p.x - g.pos.x, p.z - g.pos.z).length() - (6 if p.boss and g.R < 2 else 0); if s > bs: bs = s; b = p
+	if not g.eatp: # scraps first
+		b = null; var bd = 1e9; for q in g.bits: var d = Vector2(q[0] - g.pos.x, q[1] - g.pos.z).length() - 3.0 * g.BITS[q[2]][1] / g.size_m(); if g.BITS[q[2]][1] < g.size_m() * 0.9 and d < bd: bd = d; b = {"x": q[0], "z": q[1]}
 	if b: g.drag = Vector2(b.x - g.pos.x, b.z - g.pos.z).limit_length(1)
 	if g.bile >= 1: var c = 0; for q in g.ps: if q.st < 4 and Vector2(q.x - g.pos.x, q.z - g.pos.z).length() < g.R + 2.6: c += 1
 	if g.bile >= 1 and randf() < 0.2: g.vomit()
@@ -27,11 +29,11 @@ func go(a):
 		g.save.runs = 0; g.fast = true; DB.E = float(a[2]); var tot = 0.0; var line = ""
 		for r in int(a[1]):
 			g.start(); var f = 0
-			while not g.fin and f < 40 * 160:
+			while not g.fin and f < 40 * 240:
 				if f % 8 == 0: drive()
 				g.stop = 0; g.sim(1 / 40.0); f += 1
-			tot += f / 40.0 + 9; line += "%dk/%s " % [g.kills, DB.fmt(g.kg)]; var bought = []
-			if g.save.get("out", 0) < 4 and g.save.kg >= Place.D[int(g.save.get("out", 0)) + 1].c: g.save.out = int(g.save.get("out", 0)) + 1; g.pi = g.save.out; g.save.kg -= Place.D[g.pi].c; print("%.0f min BREAK OUT to %s, %d mutations" % [tot / 60, Place.D[g.pi].n, g.total()])
+			tot += f / 40.0 + 9; line += "%dk/%s/%s " % [g.kills, DB.fmt(g.kg), g.mt(g.tall)]; var bought = []
+			if g.opened: g.pi = int(g.save.out); print("%.0f min OPENED %s, %d mutations" % [tot / 60, Place.D[g.pi].n, g.total()])
 			for i in 30:
 				var k = ""; var kc = 1e18; for q in DB.U: if g.web.open(q) and g.lv(q) < DB.U[q].max: var c = g.web.cost(q); if c < kc: kc = c; k = q
 				if k == "" or g.save.kg < kc: break

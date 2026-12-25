@@ -16,3 +16,8 @@ One row per build, written by the gross critic (`.claude/agents/gross-critic.md`
 | 0.6.4 draft two, never shipped (blind) | 63.50% | 61.40 | 66.80 | 59.70 | 64.50 | 81.20 | 57.30 | Make the swallowed suffer: buried to the waist, a stretched skin collar, no clean edge |
 | 0.6.4 draft three, never shipped (blind) | 63.13% | 57.40 | 61.20 | 63.80 | 62.50 | 79.60 | 66.30 | Put skin back into the mass: 40% pale bruised skin, with fat and muscle at the torn edges |
 | 0.6.4 (blind) | 71.71% | 58.40 | 70.80 | 72.60 | 74.90 | 81.20 | 79.30 | Bury absorbed victims 40-70% deep with bent limbs and torn clothes, no stiff poses |
+| 0.6.5 draft one, never shipped (blind) | 71.11% | 58.40 | 68.90 | 66.20 | 70.30 | 86.10 | 79.25 | Separate the materials |
+| 0.6.5 draft two, never shipped (blind) | 62.17% | 55.40 | 68.70 | 57.30 | 63.20 | 78.60 | 61.80 | Rebuild the infected |
+| 0.6.5 draft three, never shipped (blind, huge photo probably out of date) | 62.55% | 57.80 | 68.40 | 70.10 | 63.20 | 81.30 | 46.50 | Stop scenery hiding the mound |
+| 0.7.0 draft, never shipped (blind) | 68.70% | 54.10 | 74.60 | 69.80 | 70.40 | 76.30 | 67.90 | Replace the pale crumb surface with stretched human skin |
+| 0.7.0 (blind) | 61.13% | 57.40 | 61.80 | 53.20 | 58.60 | 71.90 | 74.70 | Fuse victims into the meat, give wounds layers, pull the camera in |
