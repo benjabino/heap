@@ -21,3 +21,4 @@ One row per build, written by the gross critic (`.claude/agents/gross-critic.md`
 | 0.6.5 draft three, never shipped (blind, huge photo probably out of date) | 62.55% | 57.80 | 68.40 | 70.10 | 63.20 | 81.30 | 46.50 | Stop scenery hiding the mound |
 | 0.7.0 draft, never shipped (blind) | 68.70% | 54.10 | 74.60 | 69.80 | 70.40 | 76.30 | 67.90 | Replace the pale crumb surface with stretched human skin |
 | 0.7.0 (blind) | 61.13% | 57.40 | 61.80 | 53.20 | 58.60 | 71.90 | 74.70 | Fuse victims into the meat, give wounds layers, pull the camera in |
+| 0.7.1 (blind; "huge" is now staged in New York with a tower bursting, so that column restarts here) | 68.17% | 68.40 | 66.20 | 61.30 | 65.10 | 82.50 | 74.50 | Layered wounds, victims visibly alive and fused, ruined eyes and teeth |

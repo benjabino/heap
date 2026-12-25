@@ -110,6 +110,16 @@ func tower(cx: float, cz: float, pitch: float, S: float, key: String): # one bui
 		else: rbox(a, Vector3(0.46, 0.96, 0.95), 0.006, T.call(-0.25, 0.48, 0), c); rbox(a, Vector3(0.44, 0.76, 0.9), 0.006, T.call(0.26, 0.38, 0.02), c); rbox(a, Vector3(0.95, 0.14, 1.0), 0.006, T.call(0, 0.07, 0), c)
 		var m = a.commit(); m.surface_set_material(0, glass); kits[mk] = m
 	var p = Prop.new(); p.kind = "tower"; p.cell = key; p.x = cx / S; p.z = cz / S; p.r = side * 0.53 / S; p.h = tall / S; p.need = minf(tall, side * 1.6) * 0.20 / S; p.ppl = int(clampf(side * side * tall / 5200.0, 3, 4000)); var o = MeshInstance3D.new(); o.mesh = kits[mk]; o.position = Vector3(p.x, 0, p.z); o.scale = Vector3(side, tall, side) / S; o.set_instance_shader_parameter("dims", Vector3(side, tall, H.call(5.0))); add_child(o); p.n = o; p.cols = [Color(0.30, 0.27, 0.25), Color(0.18, 0.20, 0.23), Color(0.42, 0.36, 0.30)]; props.append(p)
+var hose: ArrayMesh
+func jets(o: Node3D, tall: float) -> MeshInstance3D: # every window of it, about to let go
+	if not hose:
+		var st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var k = 0; var rnd = RandomNumberGenerator.new(); rnd.seed = 4
+		for fc in 4: for c in 5: for w in 12:
+			var sd = rnd.randf(); for i in 8: for j in 4: var a = j * TAU / 4.0; st.set_uv(Vector2((c + 0.5) / 5.0 - 0.5, (w + 0.6) / 12.4)); st.set_uv2(Vector2(fc, sd)); st.add_vertex(Vector3(i / 7.0, cos(a), sin(a)))
+			for i in 7: for j in 4: var a = k + i * 4 + j; var b = k + i * 4 + (j + 1) % 4; for q in [a, b, a + 4, b, b + 4, a + 4]: st.add_index(q)
+			k += 32
+		var m = ShaderMaterial.new(); m.shader = load("res://src/jets.gdshader"); hose = st.commit(); hose.surface_set_material(0, m); hose.custom_aabb = AABB(Vector3(-40, -1, -40), Vector3(80, 80, 80))
+	var h = MeshInstance3D.new(); h.mesh = hose; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; h.position = o.position; h.set_instance_shader_parameter("box", Vector4(o.scale.x, tall, 0.0, 0.0)); h.set_meta("v", float(String(kits.find_key(o.mesh)).right(1))); add_child(h); return h
 func grow_city(S: float, px: float, pz: float, view: float) -> bool: # the city keeps coming over the horizon. blocks double in size each ring out
 	var made = 0; var wx = px * S; var wz = pz * S; var reach = view * S
 	for o in 7:

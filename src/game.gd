@@ -583,7 +583,7 @@ func city(dt: float): # New York shrinks round you as you grow, the way a real o
 		for p in ps: p.x *= f; p.z *= f; p.tx *= f; p.tz *= f; p.sc *= q
 		for g in gibs: g.p.x *= f; g.p.z *= f; g.sc *= q
 		for p in pl.props: p.x *= f; p.z *= f; p.r *= f; p.h *= f; p.need *= f; p.n.position *= f; p.n.scale *= f
-		for t in fallen: t[0].position *= f; t[0].scale *= f
+		for t in fallen: t[0].position *= f; t[0].scale *= f; t[2] *= f
 		for t in junk: t[0] *= f; t[3] *= f
 		for h in huds: h[0] *= f; h[1] *= f
 		aim *= f
@@ -594,11 +594,17 @@ func city(dt: float): # New York shrinks round you as you grow, the way a real o
 	if regrid <= 0:
 		regrid = 0.35; pl.grow_city(S, pos.x, pos.z, 46.0); for i in range(pl.props.size() - 1, -1, -1): var p = pl.props[i]; if p.r < 0.05: p.n.queue_free(); pl.props.remove_at(i)
 		pg.fill(-1); for i in pl.props.size(): var q = pl.props[i]; for ix in range(maxi(0, int((q.x - q.r + 36.1) * 1.2)), mini(GW, int((q.x + q.r + 36.9) * 1.2) + 1)): for iz in range(maxi(0, int((q.z - q.r + 36.1) * 1.2)), mini(GW, int((q.z + q.r + 36.9) * 1.2) + 1)): pg[ix + GW * iz] = i
-	for t in fallen:
-		t[1] += dt; var b: Node3D = t[0]; var u = t[1] / 0.95; b.set_instance_shader_parameter("bleed", clampf(u * 2.6, 0.0, 1.0)); b.scale.y = maxf(0.01, t[2] * (1.0 - u * u * u)); b.rotation.z = 0.18 * u * t[3]
+	for t in fallen: # it fills up, the windows go from the street to the roof, and then it folds
+		var was: float = t[1]; t[1] += dt; var b: Node3D = t[0]; var wait = 0.55 if t[4] else 0.0; var u = clampf((t[1] - wait) / 0.95, 0.0, 1.0); b.set_instance_shader_parameter("bleed", clampf(t[1] / (0.75 if t[4] else 0.36), 0.0, 1.0)); b.scale.y = maxf(0.01, t[2] * (1.0 - u * u * u)); b.rotation.z = 0.18 * u * t[3]
+		if t[4]:
+			var h: MeshInstance3D = t[4]; h.position = b.position; h.set_instance_shader_parameter("box", Vector4(b.scale.x, t[2], h.get_meta("v"), t[1])); var rr = b.scale.x
+			if t[1] < 0.8 and int(was * 14.0) != int(t[1] * 14.0): sfx.play("pop", -4, 0.7 + t[1] * 0.9); sfx.play("squelch", -3, 0.6 + t[1] * 0.5); shake = maxf(shake, 0.30); buzz(12); wob = maxf(wob, 0.8)
+			for z in 3: if was < 0.35 + 0.2 * z and t[1] >= 0.35 + 0.2 * z: # what was in there with them
+				for i in 3 - thrift / 2: var a = randf() * TAU; spill(b.position + Vector3(cos(a) * rr * 0.5, t[2] * (0.35 + 0.22 * z), sin(a) * rr * 0.5), Vector3(cos(a), 0.5, sin(a)) * (2.0 + rr * 0.6), [1, 1, 0, 2][randi() % 4], 1.25)
+				for i in 7: var a = randf() * TAU; var l = rr * randf_range(0.8, 1.9) + 0.8; splat(b.position.x + cos(a) * l, b.position.z + sin(a) * l, randf_range(1.0, 1.6) + rr * 0.45, 8 + randi() % 4, a)
 		if not fast and dn < DM - 30 and randf() < dt * 45: spray(b.position + Vector3(randf_range(-0.6, 0.6) * b.scale.x, b.scale.y * randf_range(0.2, 0.9), randf_range(-0.6, 0.6) * b.scale.z), 12, 4.0, Vector3.ZERO, 2.0)
-		if u >= 1.0: b.queue_free()
-	fallen = fallen.filter(func(t): return t[1] < 0.95)
+		if u >= 1.0 and (not t[4] or t[1] > 1.7): b.queue_free(); t[5] = true; if t[4]: t[4].queue_free()
+	fallen = fallen.filter(func(t): return not t[5])
 func loot(q, car: bool): # breaking things pays, and pays more the longer you keep it up
 	wreck += 1; wrecks += 1; wreckt = 3.0; var v = 90.0 * Place.D[pi].w * DB.worth(lv("gut")) * mult() * maxf(0.6, minf(q.need, 6.0)) * (1.0 + 0.15 * (wreck - 1)) * tally(q.kind); var jack = (q.kind == "slot" and randf() < 0.22) or (q.kind == "cart" and randf() < 0.1)
 	if jack: v *= 12.0; note("Jackpot", 1.8, Vector3(q.x, 2.4, q.z), 46); sfx.play("frenzy", 1, 1.0); bile = 1.0; buzz(100); if not fast: for i in 40: var a = randf() * TAU; junk.append([Vector3(q.x, 1.4, q.z), Vector3(cos(a) * randf_range(1, 6), randf_range(4, 9), sin(a) * randf_range(1, 6)), Basis(Vector3.UP, a), Vector3(0.13, 0.03, 0.13), Color(0.95, 0.62, 0.12), 0.0])
@@ -609,7 +615,7 @@ func loot(q, car: bool): # breaking things pays, and pays more the longer you ke
 	if wreck >= 3: note("Wrecked x%d" % wreck, 1.0, Vector3(pos.x, R * 2.0 + 0.8, pos.z), 24 + mini(22, wreck * 2)); sfx.play("tick", 0, 0.7 + minf(0.6, wreck * 0.04))
 	if wreck % 6 == 0: for i in 3: collect([AL, AR, LL, LR].pick_random())
 func topple(q): # a whole building goes, with everyone in it
-	var n: int = q.ppl; kills += n; combo += mini(n, 40); comt = 2.2; var v = 62.0 * Place.D[pi].w * mult() * DB.worth(lv("gut")) * n; kg += v; gain += v; mass *= 1.0 + clampf(q.r / R, 0.1, 1.2) * 0.065; life = minf(lmax, life + 0.5); fallen.append([q.n, 0.0, q.n.scale.y, 1.0 if randf() < 0.5 else -1.0]); q.n.visible = true
+	var n: int = q.ppl; kills += n; combo += mini(n, 40); comt = 2.2; var v = 62.0 * Place.D[pi].w * mult() * DB.worth(lv("gut")) * n; kg += v; gain += v; mass *= 1.0 + clampf(q.r / R, 0.1, 1.2) * 0.065; life = minf(lmax, life + 0.5); var jn = fallen.filter(func(t): return t[4] != null).size(); fallen.append([q.n, 0.0, q.n.scale.y, 1.0 if randf() < 0.5 else -1.0, pl.jets(q.n, q.n.scale.y) if not fast and (jn < 5 - thrift or (q.r > R * 0.8 and jn < 7 - thrift)) else null, false]); q.n.visible = true
 	shake = minf(0.9, shake + 0.35); kick = maxf(kick, 1.2); wob = 3.0; sfx.play("burst", 3, 0.55); sfx.play("crunch", 4, 0.5); sfx.play("scream", 1); buzz(90); coat = minf(1.0, coat + 0.2); surge = minf(0.5, surge + 0.12); note("%s inside" % n, 1.4, Vector3(q.x, minf(q.h, 6.0), q.z), 30 + mini(20, n / 20)); onlens(2); var c = Vector3(q.x, 0, q.z)
 	for i in 6: spray(c + Vector3(randf_range(-1, 1) * q.r, q.h * (0.15 + 0.13 * i), randf_range(-1, 1) * q.r), 34, 5.0 + q.r, Vector3.ZERO, 5.0)
 	for i in 8: var a = randf() * TAU; splat(q.x, q.z, q.r * 2.0 + randf_range(2, 5), 8 + i % 4, a)

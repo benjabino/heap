@@ -9,7 +9,11 @@ void fragment() {
 	float win = smoothstep(0.16, 0.16 + fw.x + 0.02, f.x) * smoothstep(0.86, 0.86 - fw.x - 0.02, f.x) * smoothstep(0.22, 0.22 + fw.y + 0.02, f.y) * smoothstep(0.88, 0.88 - fw.y - 0.02, f.y); win = mix(win, 0.42, far) * step(n.y, 0.6);
 	float r = mix(h2(id + t * 91.0), 0.5, far); float on_ = mix(step(0.62, r), 0.32, far); vec3 lit = mix(vec3(1.0, 0.62, 0.26), vec3(0.75, 0.85, 1.0), step(0.9, r));
 	ALBEDO = mix(wall * (0.75 + 0.35 * h2(floor(u / 1.3))), vec3(0.02, 0.028, 0.038), win) * COLOR.rgb; if (n.y > 0.6) { ALBEDO = wall * 0.45; }
-	if (bleed > 0.0) { // everyone inside comes out through the windows
-		float col = h2(vec2(id.x, t)); float len = bleed * (2.0 + 9.0 * h2(vec2(id.x, floor(id.y / 6.0)))); float run = step(fract((g.y + col * 6.0) / 6.0), clamp(len / 6.0, 0.0, 1.0)) * smoothstep(0.5, 0.2, abs(f.x - 0.5) * (1.2 + col)); float sm = max(run, smoothstep(1.0 - bleed, 1.1 - bleed, h2(floor(u / (fl * 0.5))) * 0.9)); ALBEDO = mix(ALBEDO, vec3(0.24, 0.004, 0.008), clamp(sm, 0.0, 1.0)); lit = mix(lit, vec3(0.9, 0.03, 0.02), bleed); }
-	EMISSION = lit * win * on_ * (0.55 + 0.6 * fract(r * 17.0)); ROUGHNESS = mix(0.8, 0.12, win); SPECULAR = mix(0.3, 0.7, win);
+	float who = step(0.45, h2(id + 7.7 + t)) * (1.0 - far); vec2 b = vec2(f.x - 0.5 + 0.10 * (h2(id) - 0.5) + 0.03 * sin(TIME * 13.0 + r * 40.0), f.y); float man = max(smoothstep(0.115, 0.09, length(b - vec2(0.0, 0.60))), smoothstep(0.17, 0.14, abs(b.x)) * step(b.y, 0.50)); man = max(man, smoothstep(0.045, 0.03, abs(abs(b.x) - 0.21)) * step(0.36, b.y) * step(b.y, 0.70 + 0.08 * sin(TIME * 17.0 + r * 60.0)));
+	lit = mix(lit, vec3(0.03, 0.004, 0.003), man * who * win); // somebody is at that window, banging on it
+	if (bleed > 0.0) { // it fills with them, then every window lets go, from the street to the roof
+		float hy = op.y / dims.y; float go = bleed * 1.9 - hy * 0.95 - 0.30 * h2(id + 3.3); float fill = smoothstep(-0.30, -0.02, go); float out_ = step(0.0, go); float col = h2(vec2(id.x, t)); float drip = clamp(go * (2.0 + 5.0 * h2(vec2(id.x, 9.0 + t))), 0.0, 1.0);
+		float run = drip * smoothstep(0.46, 0.20, abs(f.x - 0.5) * (1.0 + 0.8 * col) + 0.05 * sin(u.y * 3.0 + col * 20.0)); float blot = smoothstep(0.75 - bleed * 0.75, 0.80 - bleed * 0.75, h2(floor(u / (fl * 0.5))) * 0.9) * out_;
+		ALBEDO = mix(ALBEDO, mix(vec3(0.20, 0.003, 0.006), vec3(0.055, 0.001, 0.003), h2(floor(u / (fl * vec2(0.6, 2.5))))), clamp(max(run, blot), 0.0, 1.0) * (1.0 - win * out_ * 0.7)); lit = mix(lit, vec3(0.42, 0.006, 0.004) * (1.0 - 0.85 * man * who), fill); on_ = max(on_, fill * 0.9) * (1.0 - out_ * 0.96); win = max(win, run * 0.6 * step(n.y, 0.6)); }
+	EMISSION = lit * win * on_ * (0.55 + 0.6 * fract(r * 17.0)); ROUGHNESS = mix(0.8, 0.12, win); SPECULAR = mix(0.3, 0.7, win); if (bleed > 0.0) { ROUGHNESS = mix(ROUGHNESS, 0.12, bleed); }
 }
