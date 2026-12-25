@@ -1,7 +1,7 @@
 shader_type spatial;
 vec4 lin(vec4 c) { return vec4(pow(c.rgb, vec3(2.2)), c.a); } // colour maps are decoded here so every GPU agrees
 uniform sampler2D flesh : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D fleshn : filter_linear_mipmap, repeat_enable; uniform sampler2D fleshh : filter_linear_mipmap, repeat_enable;
-uniform float R = 0.5; uniform float wob = 0.0; uniform float tm = 0.0; uniform mat3 q; uniform vec3 vel; uniform vec4 bump[14]; uniform float gorge = 0.0; uniform float coat = 0.0;
+uniform float R = 0.5; uniform float wob = 0.0; uniform float tm = 0.0; uniform mat3 q; uniform vec3 vel; uniform vec4 bump[14]; uniform float gorge = 0.0; uniform float coat = 0.0; uniform vec4 face[3];
 varying vec3 vd; varying vec3 no; varying float bl; varying vec4 tis;
 float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
@@ -36,6 +36,7 @@ void fragment() {
 	c = mix(c, vec3(0.055, 0.010, 0.022) * (0.6 + h.r), org * 0.9); c = mix(c, gutc * (0.65 + 0.6 * h.r), gutt * 0.92); c = mix(c, fatc * (0.5 + 0.9 * h.r), fatt * 0.92); c = mix(c, bruise * (0.86 + 0.28 * h.r), skn * 0.97);
 	c = mix(c, vec3(0.56, 0.40, 0.15) * (0.6 + 0.7 * h.r), smoothstep(0.030, 0.012, abs(tis.x + ed - 0.490)) * 0.95); float vv = abs(fract(tis.y * 5.0 + tis.w * 3.0 + 0.30 * h.g) - 0.5); float veins = smoothstep(0.075, 0.015, vv) * skn; c = mix(c, vec3(0.075, 0.035, 0.115), veins * 0.62); c *= 1.0 - 0.45 * pow(abs(crease), 14.0) * skn;
 	float torn = smoothstep(0.09, 0.0, abs(tis.x + ed - 0.455)) * 0.8; c = mix(c, vec3(0.09, 0.002, 0.004), torn); float tr = mix(mix(clamp(h.g * 0.75, 0.05, 1.0), 0.10, max(gutt, org)), 0.27, skn * 0.9);
+	float hol = 0.0; for (int i = 0; i < 3; i++) { hol = max(hol, face[i].w * smoothstep(0.70, 0.86, dot(normalize(vd), face[i].xyz) + ed * 0.1)); } c *= mix(vec3(1.0), vec3(0.36, 0.20, 0.20), hol); // it sinks and darkens around a face
 	float fz = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0); EMISSION = vec3(0.30, 0.20, 0.17) * fz * (0.35 + 0.65 * h.r) * (0.55 + 0.30 * clamp(R - 1.2, 0.0, 2.5));
 	ALBEDO = max(c * mix(0.62 + 0.76 * mh, 0.88 + 0.24 * mh, skn), vec3(0.0)); ROUGHNESS = clamp(tr + (0.5 - mh) * 0.35, 0.05, 1.0); SPECULAR = 0.6; CLEARCOAT = 0.5; CLEARCOAT_ROUGHNESS = 0.09; BACKLIGHT = vec3(0.07, 0.010, 0.008); RIM = 0.25; RIM_TINT = 0.8;
 }

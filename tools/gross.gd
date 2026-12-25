@@ -35,6 +35,7 @@ func go(a):
 		"eruption": g.drag = Vector2(); g.erupt(); for m in 62: await step(m)
 	if k == "huge": g.burst_t = 0.0 # judged from the everyday camera, never the eruption close-up
 	g.lens.clear(); g.flash = 0.0; g.shake = 0.0; g.mad = 0.0; root.scaling_3d_scale = 0.9
+	g.vel = Vector3(); g.lead = Vector3(); g.look = g.pos # every scene framed the same way: on the mound, camera settled
 	for q in 10: g.draw_world(0.03 if k != "huge" else 0.15)
 	await process_frame; await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(a[1]); print("shot ", k); quit()
 func step(m: int): g.stop = 0.0; g.sim(1 / 60.0); g.blood.flush(1 / 60.0); if m % 30 == 0: await process_frame

@@ -25,3 +25,6 @@ One row per build, written by the gross critic (`.claude/agents/gross-critic.md`
 | 0.7.2 draft one, never shipped (blind) | 66.80% | 61.40 | 73.60 | 65.20 | 69.80 | 75.30 | 64.50 | Blood jets hang like streamers, too much red |
 | 0.7.2 draft two, never shipped (blind) | 66.81% | 57.50 | 72.40 | 62.25 | 64.80 | 75.60 | 77.30 | Skyscraper windows must visibly burst and bleed |
 | 0.7.2 (blind) | 67.07% | 57.40 | 75.20 | 66.80 | 69.30 | 70.60 | 72.10 | Ruin the absorbed faces: sunk in, bruised, ragged skin collars |
+| 0.7.3 draft one, never shipped (blind; from here the camera sits further back and every photo is centred on the mound) | 66.33% | 62.00 | 69.00 | 66.00 | 72.00 | 77.00 | 64.00 | Make wounds anatomical, faces twice the size |
+| 0.7.3 draft two, never shipped (blind, average of two: 69.29 and 64.20) | 66.75% | 60.95 | 72.23 | 62.53 | 69.65 | 79.93 | 63.60 | Big faces in every scene with calm dark meat around them |
+| 0.7.3 draft three, never shipped (blind, average of two: 67.80 and 67.42) | 67.61% | 67.40 | 75.75 | 62.33 | 70.70 | 69.43 | 67.55 | Weld the faces in with torn stretched skin, they look like masks |
