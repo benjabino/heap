@@ -23,18 +23,18 @@ void fragment() {
 	vec3 c = lin(texture(flesh, p.zy)).rgb * w.x + lin(texture(flesh, p.xz + 0.31)).rgb * w.y + lin(texture(flesh, p.xy + 0.67)).rgb * w.z;
 	vec3 h = texture(fleshh, p.zy).rgb * w.x + texture(fleshh, p.xz + 0.31).rgb * w.y + texture(fleshh, p.xy + 0.67).rgb * w.z;
 	vec3 nx = texture(fleshn, p.zy).xyz * 2.0 - 1.0, ny = texture(fleshn, p.xz + 0.31).xyz * 2.0 - 1.0, nz = texture(fleshn, p.xy + 0.67).xyz * 2.0 - 1.0;
-	vec3 d = texture(fleshn, p.xy * 3.7 + p.z * 2.0).xyz * 2.0 - 1.0; vec3 o = vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z + vec3(d.xy, 0.0) * 0.3;
+	vec3 d = texture(fleshn, p.xy * 3.7 + p.z * 2.0).xyz * 2.0 - 1.0; vec3 o = vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z + vec3(d.xy, 0.0) * 0.55; float mh = texture(fleshh, p.xy * 3.7 + p.z * 2.0).r;
 	NORMAL = normalize((VIEW_MATRIX * vec4(transpose(q) * normalize(normalize(no) + o * 1.1), 0.0)).xyz);
 	float beat = 0.5 + 0.5 * sin(tm * 6.3); c *= 0.80 + 0.35 * h.r; c = mix(c, vec3(0.42, 0.02, 0.03), h.b * (0.25 + 0.5 * beat) * 0.6); c = mix(c, vec3(0.85, 0.42, 0.34), clamp(bl * 1.1, 0.0, 0.55)); c = mix(c, vec3(0.42, 0.44, 0.06), gorge * 0.22 * h.r);
 	c = mix(vec3(dot(c, vec3(0.45, 0.4, 0.15))), c, 1.05) * vec3(0.90, 0.50, 0.54); if (coat > 0.02) { // crushed people: rags, skin and pulp packed into the meat
 		vec3 q0 = vd * 5.0 + 0.6 * h; vec3 id = floor(q0); float a = h3(id + 3.1); float b0 = h3(id + 11.7); vec3 rag = a < 0.3 ? vec3(0.05, 0.09, 0.24) : (a < 0.5 ? vec3(0.50, 0.46, 0.42) : (a < 0.75 ? vec3(0.62, 0.33, 0.23) : vec3(0.045, 0.04, 0.045)));
 		float on = step(1.0 - coat * 0.72, b0) * smoothstep(0.30, 0.50, h.r + 0.25 * d.x); c = mix(c, mix(rag, vec3(0.22, 0.006, 0.01), 0.45 * h.g + 0.2), on); }
-	float ed = (h.r - 0.47) * 0.45; float skn = smoothstep(0.48, 0.51, tis.x + ed); float fatt = smoothstep(0.59, 0.64, tis.y + ed); float gutt = smoothstep(0.56, 0.61, tis.z + ed * 0.5); float org = smoothstep(0.64, 0.70, tis.w + ed);
+	float ed = (h.r - 0.47) * 0.45; float skn = smoothstep(0.48, 0.51, tis.x + ed); float fatt = smoothstep(0.605, 0.625, tis.y + ed); float gutt = smoothstep(0.575, 0.595, tis.z + ed * 0.5); float org = smoothstep(0.64, 0.70, tis.w + ed);
 	vec3 bruise = mix(vec3(0.50, 0.355, 0.285), vec3(0.20, 0.085, 0.13), smoothstep(0.46, 0.70, h.g + 0.2 * h.b)); bruise = mix(bruise, vec3(0.20, 0.20, 0.09), smoothstep(0.55, 0.75, tis.w) * 0.6); vec3 fatc = mix(vec3(0.52, 0.36, 0.13), vec3(0.36, 0.15, 0.07), h.g);
 	float loop = 0.5 + 0.5 * sin(vd.x * 17.0 + 5.0 * tis.x + 9.0 * sin(vd.y * 3.1 + 4.0 * tis.y) + vd.z * 8.0); vec3 gutc = mix(vec3(0.10, 0.018, 0.026), mix(vec3(0.42, 0.19, 0.17), vec3(0.30, 0.17, 0.19), h.g), smoothstep(0.0, 0.55, loop));
 	c = mix(c, vec3(0.055, 0.010, 0.022) * (0.6 + h.r), org * 0.9); c = mix(c, gutc * (0.65 + 0.6 * h.r), gutt * 0.92); c = mix(c, fatc * (0.5 + 0.9 * h.r), fatt * 0.92); c = mix(c, bruise * (0.6 + 0.7 * h.r), skn * 0.92);
 	c = mix(c, vec3(0.56, 0.40, 0.15) * (0.6 + 0.7 * h.r), smoothstep(0.030, 0.012, abs(tis.x + ed - 0.490)) * 0.95); float veins = smoothstep(0.05, 0.01, abs(h.g - 0.42)) * skn; c = mix(c, vec3(0.15, 0.06, 0.15), veins * 0.55);
 	float torn = smoothstep(0.09, 0.0, abs(tis.x + ed - 0.455)) * 0.8; c = mix(c, vec3(0.09, 0.002, 0.004), torn); float tr = mix(mix(clamp(h.g * 0.75, 0.05, 1.0), 0.10, max(gutt, org)), 0.42, skn * 0.8);
 	float fz = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0); EMISSION = vec3(0.30, 0.20, 0.17) * fz * (0.35 + 0.65 * h.r) * (0.55 + 0.30 * clamp(R - 1.2, 0.0, 2.5));
-	ALBEDO = max(c, vec3(0.0)); ROUGHNESS = tr; SPECULAR = 0.6; CLEARCOAT = 0.5; CLEARCOAT_ROUGHNESS = 0.09; BACKLIGHT = vec3(0.07, 0.010, 0.008); RIM = 0.25; RIM_TINT = 0.8;
+	ALBEDO = max(c * (0.62 + 0.76 * mh), vec3(0.0)); ROUGHNESS = clamp(tr + (0.5 - mh) * 0.35, 0.05, 1.0); SPECULAR = 0.6; CLEARCOAT = 0.5; CLEARCOAT_ROUGHNESS = 0.09; BACKLIGHT = vec3(0.07, 0.010, 0.008); RIM = 0.25; RIM_TINT = 0.8;
 }
