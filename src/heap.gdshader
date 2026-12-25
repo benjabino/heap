@@ -34,5 +34,6 @@ void fragment() {
 	float loop = 0.5 + 0.5 * sin(vd.x * 17.0 + 5.0 * tis.x + 9.0 * sin(vd.y * 3.1 + 4.0 * tis.y) + vd.z * 8.0); vec3 gutc = mix(vec3(0.10, 0.018, 0.026), mix(vec3(0.42, 0.19, 0.17), vec3(0.30, 0.17, 0.19), h.g), smoothstep(0.0, 0.55, loop));
 	c = mix(c, vec3(0.055, 0.010, 0.022) * (0.6 + h.r), org * 0.9); c = mix(c, gutc * (0.65 + 0.6 * h.r), gutt * 0.92); c = mix(c, fatc * (0.5 + 0.9 * h.r), fatt * 0.92); c = mix(c, bruise * (0.6 + 0.7 * h.r), skn * 0.92);
 	float torn = smoothstep(0.09, 0.0, abs(tis.x + ed - 0.60)) * 0.8; c = mix(c, vec3(0.09, 0.002, 0.004), torn); float tr = mix(mix(clamp(h.g * 0.75, 0.05, 1.0), 0.10, max(gutt, org)), 0.42, skn * 0.8);
+	float fz = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0); EMISSION = vec3(0.30, 0.20, 0.17) * fz * (0.35 + 0.65 * h.r) * 0.55;
 	ALBEDO = max(c, vec3(0.0)); ROUGHNESS = tr; SPECULAR = 0.6; CLEARCOAT = 0.5; CLEARCOAT_ROUGHNESS = 0.09; BACKLIGHT = vec3(0.07, 0.010, 0.008); RIM = 0.25; RIM_TINT = 0.8;
 }

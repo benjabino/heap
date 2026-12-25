@@ -23,6 +23,8 @@ func go(a):
 			if c.size() > 13: c[13].st = 10; c[13].t = 0.0; c[13].me = 0.5; c[13].step = 0
 			for m in (46 if k == "infection" else 59): await step(m)
 		"eruption": g.drag = Vector2(); g.erupt(); for m in 62: await step(m)
+	if k == "huge" and "burst_t" in g and g.burst_t > 0.0: # judged from the everyday camera, never the eruption close-up
+		g.burst_t = 0.0; for q in 90: g.gorge = 99.0; await step(q); g.draw_world(1 / 60.0)
 	g.lens.clear(); g.flash = 0.0; g.shake = 0.0; g.mad = 0.0; root.scaling_3d_scale = 0.9
 	for q in 10: g.draw_world(0.03)
 	await process_frame; await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png(a[1]); print("shot ", k); quit()

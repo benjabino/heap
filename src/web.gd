@@ -1,7 +1,7 @@
 class_name Web extends Control
 # The upgrade screen: your real body in the middle, with every mutation hanging off it by a sinew.
 signal bought(k); signal hunt
-var g; var sel := "arms"; var t := 0.0; var pop := {}; var seen: Array = []; var anton: Font; var body: Font; var bold: Font; var note := ""; var hot := 0.0; var pv := 0; var hold := -1.0; var gap := 0.4; var shown := 0.0; var tk := 0
+var g; var sel := "arms"; var t := 0.0; var pop := {}; var seen: Array = []; var anton: Font; var body: Font; var bold: Font; var note := ""; var sheet := ""; var hot := 0.0; var pv := 0; var hold := -1.0; var gap := 0.4; var shown := 0.0; var tk := 0
 const CY := 262.0
 func _init(game, f1, f2, f3): g = game; anton = f1; body = f2; bold = f3; set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP
 func lv(k) -> int: return g.save.lv.get(k, 0)
@@ -51,6 +51,7 @@ func _process(dt):
 		shown = minf(g.save.kg, shown + g.kg * dt / 1.1); var n = int(t * 11.0); if n > tk: tk = n; g.sfx.play("tick", -2, 0.8 + 0.35 * (t - 0.35)); g.buzz(8)
 		if shown >= g.save.kg: hot = 1.0; g.sfx.play("mash", 2, 0.7); g.buzz(40); g.wob = 1.8; for k in DB.U: if open(k) and lv(k) < DB.U[k].max and g.save.kg >= cost(k): pop[k] = maxf(pop.get(k, 0.0), 0.9)
 	elif t >= 2.0 or g.kg <= 0: shown = g.save.kg
+	self_modulate.a = lerpf(self_modulate.a, 0.16 if g.labor > 0.0 or g.birth > 0.22 else 1.0, 1.0 - exp(-14.0 * dt)) # the menu gets out of the way of the birth
 	hot = maxf(0.0, hot - dt * 2.0)
 	for k in pop: pop[k] = maxf(0.0, pop[k] - dt * 1.9)
 	queue_redraw()
@@ -76,8 +77,8 @@ func _draw():
 		draw_set_transform(p, 0, Vector2.ONE * r / 27.0); icon(k, Color(0.96, 0.88, 0.74) if n > 0 or can else Color(0.55, 0.42, 0.38)); draw_set_transform(Vector2.ZERO)
 	var W = size.x
 	for i in 13: draw_rect(Rect2(0, i * 10, W, 10), Color(0.02, 0.006, 0.008, 0.86 * (1.0 - pow(i / 13.0, 2.0))))
-	txt(anton, DB.fmt(shown), Vector2(W / 2, 62), int(42 + 12 * hot), Color(0.98, 0.92, 0.84).lerp(Color(1, 0.55, 0.3), hot)); var st = g.stage(); var nx = "" if st >= g.ST.size() - 1 else "  %d more to get worse" % (g.ST[st + 1] - g.total())
-	txt(body, note, Vector2(W / 2, 84), 16, Color(0.85, 0.74, 0.66)); txt(bold, g.SN[st] + "." + nx, Vector2(W / 2, 104), 16, Color(0.93, 0.42, 0.30))
+	txt(anton, DB.fmt(shown), Vector2(W / 2, 62), int(42 + 12 * hot), Color(0.98, 0.92, 0.84).lerp(Color(1, 0.55, 0.3), hot)); var st = g.stage(); var nx = "" if st >= g.ST.size() - 1 else "  %d more to %s" % [g.ST[st + 1] - g.total(), ["", "skin people alive", "rip out spines", "pluck people apart", "wring people dry", "turn people inside out", "lose your name"][st + 1]]
+	var ln = note if sheet == "" or int(t / 3.2) % 2 == 0 else sheet; txt(body, ln, Vector2(W / 2, 84), int(minf(16.0, 16.0 * (W - 132.0) / maxf(1.0, body.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x))), Color(0.85, 0.74, 0.66)); txt(bold, g.SN[st] + "." + nx, Vector2(W / 2, 104), 16, Color(0.93, 0.42, 0.30))
 	var y = size.y - 268.0; var u = DB.U[sel]; var l = lv(sel); var full = l >= u.max
 	draw_rect(Rect2(0, y - 28, W, 300), Color(0.02, 0.006, 0.008, 0.82)); txt(anton, u.n + ("" if l == 0 else "  %d/%d" % [l, u.max]), Vector2(W / 2, y + 8), 27, col_bone)
 	wraptx(body, ("Now: " + DB.text(sel, l)) if l > 0 else "", Vector2(24, y + 34), W - 48, 17, Color(0.72, 0.62, 0.56)); wraptx(bold, "Fully grown" if full else DB.text(sel, l + 1), Vector2(24, y + (74 if l > 0 else 50)), W - 48, 19, Color(1.0, 0.90, 0.80))

@@ -37,7 +37,7 @@ static func cage() -> ArrayMesh: # half a chest, spine and all, with what is lef
 	return b.done()
 static func coil() -> ArrayMesh: # a lapful of bowel with one end dragged out
 	var b = B.new(); var p = []
-	for i in 96: var a = i * 0.47; var r = 0.075 + 0.085 * absf(sin(i * 0.113)); p.append(Vector3(cos(a) * r + 0.05 * sin(i * 0.21), 0.035 + 0.085 * absf(sin(i * 0.071)) * (1.0 - r * 3.0) + 0.02 * sin(i * 0.9), sin(a) * r + 0.05 * cos(i * 0.17)))
+	for i in 96: var a = i * 0.47; var r = 0.075 + 0.085 * absf(sin(i * 0.113)); p.append(Vector3(0.17 * sin(i * 0.131 + 0.6) + 0.055 * cos(a * 1.1), 0.035 + 0.040 * (1.0 + sin(i * 0.37)) * (1.0 + 0.4 * sin(i * 0.071)), 0.13 * sin(i * 0.207) + 0.055 * sin(a * 1.1 + 0.8))) # folded back and forth on itself
 	for i in 16: p.append(p[95] + Vector3(0.030 * i, 0.030 - p[95].y * minf(1.0, i / 4.0), 0.055 * sin(i * 0.55)))
 	b.tube(p, func(u): return 0.031 * (1.0 + 0.20 * sin(u * 260.0)) * (1.0 - 0.4 * smoothstep(0.9, 1.0, u)), func(u): return Color(0.50, 0.18, 0.16).lerp(Color(0.30, 0.09, 0.13), 0.5 + 0.5 * sin(u * 31.0)).lerp(FAT, 0.35 * maxf(0.0, sin(u * 57.0))), 6)
 	return b.done()

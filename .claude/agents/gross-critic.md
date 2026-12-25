@@ -13,6 +13,7 @@ Score every scene from 0 to 99.99 on:
 - Wetness and texture: does it look slick, warm and rotten, or like plastic?
 - Suffering: is somebody visibly going through this?
 - Readability: on a phone held at arm's length, do you SEE the horrible thing at once?
+- Dementedness: is there something deeply WRONG here, the kind of idea a sick mind had: faces where no face belongs, bodies fused together and still alive, parts used for the wrong purpose? Ordinary gore, however bloody, scores low on this.
 - Nausea: did you actually want to look away?
 
 The scale is fixed, so scores can be compared between builds:

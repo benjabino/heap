@@ -1,18 +1,18 @@
 class_name DB
 # Every mutation changes what your body does. "at" is [parent, parent level needed].
 const U = {
-	"arms": {"n": "Arms", "max": 8, "c": 700, "g": 1.75, "at": [], "p": [195, 118], "d": ["You have one weak arm", "%d arms, each tearing at someone"]},
+	"arms": {"n": "Arms", "max": 8, "c": 700, "g": 1.75, "at": [], "p": [195, 118], "d": ["You have one weak arm", "%d dead arms, all grabbing and tearing"]},
 	"frenzy": {"n": "Blood frenzy", "max": 4, "c": 4200, "g": 2.7, "at": ["arms", 2], "p": [195, 48], "d": ["A full limb meter drives you mad for 5 seconds", "Frenzy lasts %d seconds and needs fewer limbs"]},
 	"hooks": {"n": "Meat hooks", "max": 3, "c": 3200, "g": 4.6, "at": ["arms", 1], "p": [108, 92], "d": ["Your arms only sometimes tear people", "Hooks rip a limb off nearly everyone you grab", "Half the time, two arms grab the same person and tear them in two", "Two arms pull people into pieces instead of halves"]},
 	"fling": {"n": "Butcher's throw", "max": 3, "c": 16000, "g": 4.2, "at": ["hooks", 2], "p": [40, 48], "d": ["Torn bodies drop", "Torn halves are hurled at the crowd and knock people flat", "A thrown body kills whoever it hits", "Thrown bodies plough through a whole row"]},
 	"crawl": {"n": "Crawlers", "max": 4, "c": 22000, "g": 3.4, "at": ["hooks", 2], "p": [38, 142], "d": ["Torn people die", "Up to %d torn torsos drag themselves off to kill for you"]},
-	"musk": {"n": "Musk", "max": 8, "c": 5200, "g": 1.95, "at": ["arms", 2], "p": [62, 226], "d": ["A thin crowd", "Your stink pulls in %d%% more people"]},
-	"gut": {"n": "Fat gut", "max": 10, "c": 1500, "g": 1.85, "at": ["arms", 1], "p": [195, 398], "d": ["Every body is worth 100%%", "Every body is worth %d%% and swells you more"]},
-	"maw": {"n": "Maws", "max": 4, "c": 6000, "g": 2.9, "at": ["gut", 1], "p": [106, 372], "d": ["You swallow people whole", "%d mouths open up and chew people alive, legs first"]},
+	"musk": {"n": "Musk", "max": 8, "c": 5200, "g": 1.95, "at": ["arms", 2], "p": [62, 226], "d": ["A thin crowd", "You reek of the dead, and %d%% more people come to look"]},
+	"gut": {"n": "Fat gut", "max": 10, "c": 1500, "g": 1.85, "at": ["arms", 1], "p": [195, 398], "d": ["Every body is worth 100%%", "Your belly splits wider. Every body is worth %d%% and swells you more"]},
+	"maw": {"n": "Maws", "max": 4, "c": 6000, "g": 2.9, "at": ["gut", 1], "p": [106, 372], "d": ["You swallow people whole", "%d mouths rip open in you and chew people alive, legs first"]},
 	"tongue": {"n": "Tongue", "max": 4, "c": 26000, "g": 2.8, "at": ["maw", 2], "p": [36, 316], "d": ["No tongue", "A tongue lashes out by itself and drags in %d at a time"]},
 	"ribs": {"n": "Open ribs", "max": 4, "c": 9000, "g": 2.8, "at": ["gut", 2], "p": [128, 452], "d": ["Soft all over", "Ribs burst out. %d people hang impaled on you and pay double when you burst"]},
 	"slime": {"n": "Slime", "max": 5, "c": 8000, "g": 2.2, "at": ["gut", 2], "p": [262, 452], "d": ["You drag yourself along", "Slide %d%% faster", "Slide %d%% faster. People slip and fall in your trail"]},
-	"heart": {"n": "Second heart", "max": 6, "c": 12000, "g": 2.1, "at": ["gut", 3], "p": [286, 376], "d": ["You last 26 seconds", "You last %d seconds"]},
+	"heart": {"n": "Second heart", "max": 6, "c": 12000, "g": 2.1, "at": ["gut", 3], "p": [286, 376], "d": ["You last 26 seconds", "A stolen heart hammers inside you. You last %d seconds"]},
 	"again": {"n": "Second stomach", "max": 5, "c": 30000, "g": 2.4, "at": ["heart", 1], "p": [350, 436], "d": ["Eating only makes you fatter", "Eating %d people buys another second. Each one costs more than the last"]},
 	"burst": {"n": "Last breath", "max": 4, "c": 45000, "g": 2.7, "at": ["heart", 2], "p": [354, 330], "d": ["You burst and it is over", "Lumps of you fly off and burst again, %d times"]},
 	"bile": {"n": "Bile sac", "max": 6, "c": 2600, "g": 1.95, "at": ["arms", 1], "p": [284, 92], "d": ["You can vomit now and then", "Bile fills %d%% faster and reaches further"]},

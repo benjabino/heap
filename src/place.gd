@@ -127,7 +127,7 @@ func build(j: int):
 	props.clear(); var d = D[i]; var hx: float = d.hx; var hz: float = d.hz; var R = RandomNumberGenerator.new(); R.seed = 77 + i
 	if not solid:
 		ghost = StandardMaterial3D.new(); ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ghost.albedo_color = Color(0.16, 0.15, 0.17, 0.30); ghost.vertex_color_use_as_albedo = true; ghost.roughness = 0.4
-		solid = ShaderMaterial.new(); solid.shader = load("res://src/wall.gdshader"); solid.set_shader_parameter("fleshh", load("res://tex/flesh_h.png")); lit = StandardMaterial3D.new(); lit.vertex_color_use_as_albedo = true; lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		solid = ShaderMaterial.new(); solid.shader = load("res://src/wall.gdshader"); solid.set_shader_parameter("fleshh", load("res://tex/flesh_h.png")); lit = StandardMaterial3D.new(); lit.vertex_color_use_as_albedo = true; lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; lit.albedo_color = Color(0.45, 0.42, 0.40)
 	var W = SurfaceTool.new(); W.begin(Mesh.PRIMITIVE_TRIANGLES); var G = SurfaceTool.new(); G.begin(Mesh.PRIMITIVE_TRIANGLES); var T = func(x, y, z): return Transform3D(Basis(), Vector3(x, y, z))
 	var wc = [Color(0.17, 0.19, 0.145), Color(0.10, 0.08, 0.075), Color(0.05, 0.042, 0.046), Color(0.13, 0.015, 0.025), Color(0.42, 0.38, 0.33), Color(0.1, 0.1, 0.1)][i]
 	if i == 5: rbox(W, Vector3(0.1, 0.1, 0.1), 0.01, T.call(0, -5, 0), wc); rbox(G, Vector3(0.1, 0.1, 0.1), 0.01, T.call(0, -5, 0), wc)
