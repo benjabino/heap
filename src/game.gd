@@ -1215,6 +1215,7 @@ func draw_world(dt: float):
 	var vx0 = look.x - cdist * 0.34 - 2.2; var vx1 = look.x + cdist * 0.34 + 2.2; var vz0 = look.z - cdist * (1.05 if S < 3.0 else 0.72) - 2.5; var vz1 = look.z + cdist * 0.50 + 2.5
 	var wd = Vector3.ZERO; for p in ps: if p.st == WAIST: wd = Vector3(sin(p.a), 0.15, cos(p.a)).normalized() # nothing else hangs where someone is trying to climb out
 	var ten: Array = []; var nten = 0; var ncol = 0; for m in pinm: m.set_shader_parameter("ball", maxf(0.5, Rv))
+	var nsh := 0
 	for p in ps:
 		if p.st < HELD and (p.x < vx0 or p.x > vx1 or p.z < vz0 or p.z > vz1): continue
 		var b: Basis; var o: Vector3; var f0: float; var f1: float; var mx: float; var fr: float; var clip := 10; var sw = p.sw; var mk := p.mask
@@ -1261,12 +1262,15 @@ func draw_world(dt: float):
 			DOWN: var q = clampf((1.6 - p.t) * 5, 0.0, 1.0) * minf(1, p.t * 5) if p.mask & 48 == 48 else 1.0; b = (Basis(Vector3.UP, p.a) * Basis(Vector3.RIGHT, 1.42 * q)).scaled_local(Vector3(s, s, s)); o = Vector3(p.x, 0.16 * q, p.z)
 			SWELL: # doubled over their own belly, then it bends them back the other way
 				var hs_ = fposmod(p.sc * 47.0, 1.0); b = (Basis(Vector3.UP, p.a + (hs_ - 0.5) * 0.9) * Basis(Vector3.FORWARD, 0.05 * sin(p.t * 27.0) * minf(p.sw, 1.0))).scaled_local(Vector3.ONE * s * (1.0 + 0.06 * clampf(p.sw, 0.0, 1.0))); o = Vector3(p.x, p.y, p.z); mk |= (1 + int(p.sc * 4700.0) % 30) << 6
-				if p.bt >= 1.0: f1 = 228 + int(fposmod(p.f * 1.7, 1.0) * 12) % 12; mx = smoothstep(0.42, 0.80, p.t / 1.35)
+				if p.bt >= 1.0: f1 = 228 + int(fposmod(p.f * 1.7, 1.0) * 12) % 12; mx = smoothstep(0.16, 0.40, p.t / 1.35)
 			LEGS: b = (Basis(Vector3.UP, p.a) * Basis(Vector3.RIGHT, 1.3 * pow(clampf((p.t - 1.25) / 0.37, 0.0, 1.0), 2.0)) * Basis(Vector3.FORWARD, 0.09 * sin(p.t * 9.0))).scaled_local(Vector3.ONE * s); o = Vector3(p.x, 0.10 * clampf((p.t - 1.25) / 0.37, 0.0, 1.0), p.z)
 			FEAR: b = Basis(Vector3.UP, p.a).scaled_local(Vector3(s, s, s)); o = Vector3(p.x + sin(t * 70 + p.f) * 0.025, 0, p.z)
 			_: b = Basis(Vector3.UP, p.a).scaled_local(Vector3(s, s, s)); o = Vector3(p.x, p.y, p.z); p.b = Basis(Vector3.UP, p.a)
 		if p.st >= HELD and p.st != SWELL and p.st != WAIST and p.st != LEGS: p.bl = maxf(p.bl, 0.30 if p.st == STUCK else 0.44)
 		put(p.k, b, o, f0, f1, mx, p.cut, p.bl, p.me, sw, mk)
+		if p.st == SWELL and p.t > 0.18 and p.t < 1.50 and mugs.size() and nsh < 14: # a second head comes up beside their own, and it is not on their side
+			nsh += 1; var gq = smoothstep(0.18, 0.80, p.t); var kq: int = mugs[int(p.tw * 11.0 + p.k + 1) % mugs.size()]; var bq_ = bodies[CH[kq]]; var bb = b.orthonormalized(); var sdq = 1.0 if int(p.sc * 900.0) % 2 else -1.0; var fq_ = (bb.z * 0.9 + (cam.position - o).normalized() * 0.8 + bb.x * sdq * (0.45 + 0.3 * sin(t * 7.0 + p.tw))).normalized(); var uq = (bb.y + bb.x * sdq * (0.55 + 0.12 * sin(t * 11.0))).normalized(); uq = (uq - fq_ * uq.dot(fq_)).normalized(); var fsq = s * (0.40 + 1.25 * gq); var hq = Basis(uq.cross(fq_), uq, fq_) * (bq_.face as Basis).transposed()
+			put(kq, hq.scaled_local(Vector3.ONE * fsq), o + b * Vector3(0.21 * sdq, 1.42 + 0.14 * gq, 0.10 + 0.07 * gq) - hq * ((bq_.nose as Vector3) * fsq) + fq_ * 0.07 * fsq, NR, NR, 2.02 + 0.1 * [0, 3, 5][int(p.tw * 3.0) % 3], 0.0, 0.26, 0.10, 0, HEAD)
 		if p.st == SWELL and p.t > 0.92 and p.t < 1.36 and mugs.size() and nvl < 9: # somebody else is coming out of them, face first
 			var gw = smoothstep(0.92, 1.25, p.t); var k2: int = mugs[int(p.tw * 7.0 + p.k) % mugs.size()]; var by2 = bodies[CH[k2]]; var bo_ = b.orthonormalized(); var tw2 = 0.22 * sin(t * 9.0 + p.tw); var fz2 = (bo_.z * 0.7 + (cam.position - o).normalized() * 1.1 + bo_.x * 0.25 * sin(t * 6.0) + bo_.y * tw2).normalized(); var ux2 = (bo_.y - fz2 * bo_.y.dot(fz2)).normalized(); var fs2 = s * (0.6 + 1.5 * gw); var wh = int(p.sc * 470.0) % 3; var at2 = o + b * [Vector3(0, 1.14, 0.17 + 0.46 * minf(p.sw, 1.3)), Vector3(0.10, 1.30, 0.17 + 0.42 * minf(p.sw, 1.3)), Vector3(-0.10, 1.00, 0.17 + 0.48 * minf(p.sw, 1.3))][wh]; fs2 *= [1.15, 1.0, 1.35][wh]
 			put(k2, (Basis(ux2.cross(fz2), ux2, fz2) * (by2.face as Basis).transposed()).scaled_local(Vector3.ONE * fs2), at2 - (Basis(ux2.cross(fz2), ux2, fz2) * (by2.face as Basis).transposed()) * ((by2.nose as Vector3) * fs2), NR, NR, 2.02 + 0.1 * [0, 3, 5][int(p.tw * 5.0) % 3], 0.0, 0.26, 0.10, 0, HEAD)
