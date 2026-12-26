@@ -11,6 +11,9 @@ func go(a):
 	for k in [0 if a[1] == "crush" else 1 if a[1] == "burst" else 2]:
 		var m = 0
 		while m < 60 * 9 and Time.get_ticks_msec() - T0 < 45000:
+			if a[1] == "burst": g.starc = true; g.scd = minf(g.scd, 0.5)
+			if a[1] == "burst" and m > 90 and m % 45 == 0: # the same infection your vomit gives, so the film need not wait for luck
+				for p in g.ps: if p.st < 4 and not p.boss and p.gun == 0 and p.mask & 63 == 63 and p.me < 0.1 and Vector2(p.x - g.pos.x, p.z - g.pos.z).length() < g.R + 4.0: g.infect(p, 0, 0.0); break
 			if a[1] == "crush": g.starc = false; g.scd = maxf(g.scd, -2.9) # wait for its turn
 			step(m, true); m += 1; if m % 20 == 0: await process_frame
 			if g.staro != null and g.stark > 0.5 and ("crush" if "mush" in g.staro else "burst" if g.staro.st == 9 else "torn") == a[1]: break

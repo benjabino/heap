@@ -1094,12 +1094,12 @@ func starlight(dt: float):
 	starl -= dt; stark = minf(1.0, stark + dt * 6.0); var gone = staro.st == DEAD if staro is P else (staro.dead or staro.mush >= 1.0)
 	var go_ = pos - starw; starw = pos
 	if not gone and staro is P and staro.st == SWELL: # you have got hold of them. they come along, in front, where it can be watched
-		var tx_ = pos.x + starx * (R * 0.45 + 0.35); var tz_ = pos.z + R * 1.1 + 1.45 * grow(staro); if tz_ > HZ - 0.3: tz_ = HZ - 0.3
+		var tx_ = pos.x + starx * (R * 0.30 + 0.20); var tz_ = pos.z + R * 1.1 + 1.45 * grow(staro); if tz_ > HZ - 0.3: tz_ = HZ - 0.3
 		var ea = 1.0 - exp(-6.0 * dt); staro.x = clampf(lerpf(staro.x + go_.x, tx_, ea), -HX + 0.4, HX - 0.4); staro.z = lerpf(staro.z + go_.z, tz_, ea); staro.a = lerp_angle(staro.a, 0.35 * starx, ea)
 		if randf() < dt * 22: splat(staro.x, staro.z, randf_range(0.7, 1.2), 4 + randi() % 4)
 	if not gone and staro is P: staror = Vector3(staro.x, 0, staro.z)
 	if not gone: starp = Vector3(staro.x, 0, staro.z) if staro is P else Vector3(staro.p.x, 0, staro.p.z)
-	elif starl > 0.55: starl = 0.55 # long enough to see what is left
+	elif starl > 1.0: starl = 1.0 # long enough to see what is left
 	if starl <= 0.0: staro = null; return
 	for p in ps: # they get out of its way
 		if p.st > FEAR or p == staro: continue
@@ -1197,7 +1197,7 @@ func put(k: int, b: Basis, o: Vector3, f0: float, f1: float, mx: float, cut: flo
 	a[i] = b.x.x; a[i + 1] = b.y.x; a[i + 2] = b.z.x; a[i + 3] = o.x; a[i + 4] = b.x.y; a[i + 5] = b.y.y; a[i + 6] = b.z.y; a[i + 7] = o.y; a[i + 8] = b.x.z; a[i + 9] = b.y.z; a[i + 10] = b.z.z; a[i + 11] = o.z; a[i + 12] = bl; a[i + 13] = me; a[i + 14] = sw; a[i + 15] = mask; a[i + 16] = f0; a[i + 17] = f1; a[i + 18] = mx; a[i + 19] = cut
 	if one >= 0: lbuf[k * 5 + one] = a
 	else: pbuf[k] = a
-	if (mask & 63 == 63 and cut == 0.0) or sw < -0.5: return
+	if (mask & 63 == 63 and cut == 0.0) or sw < -0.5 or mx >= 2.0: return # a face you grew has no torn neck
 	var f = int(f0 if mx < 0.5 else f1)
 	if one >= 0: stump(b, o, k, one, f, -1.0); return
 	if not mask & TORSO: return
