@@ -16,6 +16,7 @@ func go(a):
 			g.life = g.lmax; g.stop = 0.0; g.sim(1 / 60.0)
 		g.fast = false
 	for m in (60 * int(sc[1]) if k != "huge" else 90):
+		g.life = maxf(g.life, 6.5)
 		if m % 6 == 0: drive(); g.bile = minf(g.bile, 0.6)
 		await step(m)
 	g.life = g.lmax
@@ -34,6 +35,7 @@ func go(a):
 			if bq: g.smash(bq); for m in 38: g.vel = Vector3(); await step(m)
 		"eruption": g.drag = Vector2(); g.erupt(); for m in 62: await step(m)
 	if k == "huge": g.burst_t = 0.0 # judged from the everyday camera, never the eruption close-up
+	g.punch = 0.0; g.pcd = 9.0; g.cdist = g.far_off(g.R) * (0.80 if g.burst_t > 0.0 else 1.0) # the kill close-up is over before the picture
 	g.lens.clear(); g.flash = 0.0; g.shake = 0.0; g.mad = 0.0; root.scaling_3d_scale = 0.9
 	g.vel = Vector3(); g.lead = Vector3(); g.look = g.pos # every scene framed the same way: on the mound, camera settled
 	for q in 10: g.draw_world(0.03 if k != "huge" else 0.15)
