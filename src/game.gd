@@ -96,8 +96,10 @@ func room(n: int) -> float: return minf(1.0 + GROW[pi] * n, 35.0 / maxf(Place.D[
 const FULL = [1.6, 2.6, 3.6, 4.7, 6.2, 9.0] # as big as you can get in each place. the next one has to be paid for
 var gorge := 0.0 # the size at which you next go off
 func raw() -> float: return 0.5 * pow(mass, 0.44)
-func girth() -> float: # growth is quick, then every bit of it has to be earned
-	var r = raw(); var c: float = FULL[pi]; var k = c * 0.6; return minf(9.0, r) if pi == 5 or r < k else k + (c - k) * (1.0 - exp(-(r - k) / (c - k)))
+const BODY = [1.20, 1.50, 1.70, 1.85, 2.00, 9.0] # as big as you are ever drawn. past this you only get heavier, taller and stronger: you must never hide what you are killing
+func soft(r: float, c: float) -> float: var k = c * 0.6; return r if r < k else k + (c - k) * (1.0 - exp(-(r - k) / (c - k)))
+func girth() -> float: return minf(9.0, raw()) if pi == 5 else soft(raw(), BODY[pi]) # what you see
+func bulk() -> float: return R * 1.25 if pi == 5 else soft(raw(), FULL[pi]) # what you can do: smash, break out, count as big
 func erupt(): # nowhere left to grow, so it comes out
 	gorge = maxf(gorge * 1.08, raw() * 1.05); var rr = R * 2.2 + 4.0; var n = 0
 	for p in ps: if p.st < LIVE and not p.boss: var d = Vector2(p.x - pos.x, p.z - pos.z).length(); if d < rr: n += 1; infect(p, links(), d * 0.07)
@@ -135,7 +137,7 @@ func part_of(c: String, ix) -> ArrayMesh: var ar = load("res://people/%s.res" % 
 func onward(): # too big for here: smash straight through into the next place, same body, same run
 	pi += 1; ps.clear(); gibs.clear(); offal.clear(); ropes.clear(); teth.clear(); pools.clear(); shards.clear(); trail.clear(); mash.clear(); ngr = 0; mashn = 0; gush.clear(); rings.clear(); aimn = 0; dn = 0; tong.t = -1.0; tong.got = []
 	for a in arms: a.p = null; a.mate = null; a.m = 0; a.cd = 0.3
-	enter(); scout(); blood.wipe = true; gorge = maxf(FULL[pi] * 1.25, raw() * 1.08); R = girth(); r0 = R; ex = 0; rush = false; goaln = 0; while tall >= mark(goaln) and goaln < 12: goaln += 1
+	enter(); scout(); blood.wipe = true; gorge = maxf(FULL[pi] * 1.25, raw() * 1.08); R = girth(); r0 = bulk(); ex = 0; rush = false; goaln = 0; while tall >= mark(goaln) and goaln < 12: goaln += 1
 	bits.clear(); life = minf(lmax, life + 6.0); pos = Vector3(0, 0, 4); look = pos; vel = Vector3(); spawn = 0.0; for i in int(pack() * 0.9): person(false)
 	cdist += 8.0 + R * 3.0; note("You burst into " + Place.D[pi].n.to_lower(), 2.4, pos, 36); flash = 1.0; shake = 0.9; kick = 2.4; wob = 3.5; onlens(6); sfx.play("burst", 4, 0.7); sfx.play("scream", 2); buzz(220)
 func expand(): # the walls cannot hold you: the map gets bigger and a crowd pours in through the hole
@@ -215,7 +217,7 @@ func furniture(dt: float):
 		if hide != q.ghost: q.ghost = hide; q.n.material_override = pl.ghost if hide else null
 		var rr = q.r + R * 0.82; var dd = dx * dx + dz * dz
 		if dd > rr * rr: continue
-		if R >= q.need: smash(q); continue
+		if bulk() >= q.need: smash(q); continue
 		var l = sqrt(dd) + 0.001; pos.x = q.x + dx / l * rr; pos.z = q.z + dz / l * rr; var into = vel.x * dx / l + vel.z * dz / l; if into < 0: vel.x -= dx / l * into; vel.z -= dz / l * into; if into < -2.0: wob = maxf(wob, 0.8); sfx.play("thud", -8); if into < -2.8 and bumpt < 0.0 and ending <= 0: knock(Vector3(dx / l, 0, dz / l))
 	for t in junk:
 		t[5] += dt; if t[1] == Vector3.ZERO: continue
@@ -254,7 +256,7 @@ func wipe(): # a brand new body
 var menu: Menu
 func start():
 	if labor > 0: deliver()
-	calt = 8.0; birth = 0.0; labor = 0.0; home = pi; enter(); scout(); title = 2.6; mode = "run"; web.visible = false; blood.wipe = true; ps.clear(); gibs.clear(); offal.clear(); arms.clear(); ropes.clear(); pools.clear(); shards.clear(); trail.clear(); dn = 0; tt = 0; panic = false; lmax = 26.0 + 4 * lv("heart"); life = lmax; pos = Vector3(0, 0, [2.6, 6.0, 5.0, 7.5, 6.5, 0.0][pi]); look = pos; vel = Vector3(); mass = [0.45, 0.7, 1.0, 1.6, 2.4, 1.6][pi]; var rb0 = 0.5 * pow(mass, 0.44); mass *= 1.0 + 0.04 * blv(); blv0 = blv(); R = girth(); Rv = R; gorge = FULL[pi] * 1.25; trophies = 0; Q = Basis(); wob = 0; bile = 0; kills = 0; kg = 0; combo = 0; comt = 0; chain = 0; chaint = 0; ending = 0; fin = false; spawn = 0; tier = 0; given = 0; teth.clear(); feed.clear(); fly.clear(); pkn = 0; calls.clear(); wreck = 0; wrecks = 0; S = 1.0; hgt = 0; fallen.clear(); hero = 3.0; mash.clear(); ngr = 0; mashn = 0; mrun = 0; coat = 0.0; huds.clear(); hudt = 3.0; aimn = 0; gush.clear(); r0 = (R + rb0) * 0.5; taste = ""; skn = 0; dep = 0.0; depq = 0.0; depb = 0; deeds = {}; past.clear(); ldeed = ""; ldt = 0.0; burst_t = 0.0; wcd = 0.0; rings.clear(); gain = 0.0; rush = false; goals(); limbs = 0; lgot = 0; frn = 0; mad = 0.0; surge = 0.0; lead = Vector3(); bonus = 0; trophies = 0; tong.t = -1.0; tong.cd = 3.0; cdist = 8.0; drag = Vector2(); pops.clear(); lens.clear(); heap.visible = true; cam.v_offset = 0
+	calt = 8.0; birth = 0.0; labor = 0.0; home = pi; enter(); scout(); title = 2.6; mode = "run"; web.visible = false; blood.wipe = true; ps.clear(); gibs.clear(); offal.clear(); arms.clear(); ropes.clear(); pools.clear(); shards.clear(); trail.clear(); dn = 0; tt = 0; panic = false; lmax = 26.0 + 4 * lv("heart"); life = lmax; pos = Vector3(0, 0, [2.6, 6.0, 5.0, 7.5, 6.5, 0.0][pi]); look = pos; vel = Vector3(); mass = [0.45, 0.7, 1.0, 1.6, 2.4, 1.6][pi]; var rb0 = 0.5 * pow(mass, 0.44); mass *= 1.0 + 0.04 * blv(); blv0 = blv(); R = girth(); Rv = R; gorge = FULL[pi] * 1.25; trophies = 0; Q = Basis(); wob = 0; bile = 0; kills = 0; kg = 0; combo = 0; comt = 0; chain = 0; chaint = 0; ending = 0; fin = false; spawn = 0; tier = 0; given = 0; teth.clear(); feed.clear(); fly.clear(); pkn = 0; calls.clear(); wreck = 0; wrecks = 0; S = 1.0; hgt = 0; fallen.clear(); hero = 3.0; mash.clear(); ngr = 0; mashn = 0; mrun = 0; coat = 0.0; huds.clear(); hudt = 3.0; aimn = 0; gush.clear(); r0 = (bulk() + rb0) * 0.5; taste = ""; skn = 0; dep = 0.0; depq = 0.0; depb = 0; deeds = {}; past.clear(); ldeed = ""; ldt = 0.0; burst_t = 0.0; wcd = 0.0; rings.clear(); gain = 0.0; rush = false; goals(); limbs = 0; lgot = 0; frn = 0; mad = 0.0; surge = 0.0; lead = Vector3(); bonus = 0; trophies = 0; tong.t = -1.0; tong.cd = 3.0; cdist = 8.0; drag = Vector2(); pops.clear(); lens.clear(); heap.visible = true; cam.v_offset = 0
 	for m in meats: m.set_shader_parameter("lift", 0.0)
 	eatp = true; going = false; bits.clear(); stk.clear(); goaln = 0; tall = 0.0; kickt = 0.0; bitc = 0; gpop = 0.0; opened = false; HX = Place.D[pi].hx; HZ = Place.D[pi].hz; ZB = -13.0 if pi == 2 else -HZ + 0.4; if pi != 5: blood.H = maxf(HX, HZ) * room(EXR.size()); fmat.set_shader_parameter("half_size", Vector2(blood.H, blood.H)); fmat.set_shader_parameter("sc", Place.D[pi].sc)
 	if pi == 0: shrink(); replot()
@@ -327,11 +329,11 @@ func tally(k: String, n := 1) -> float: # everything you eat is counted for good
 func mult() -> float: return (1.0 + minf(3.0, combo * 0.006)) * (2.0 if mad > 0 else 1.0) * (1.0 + 0.35 * ex) * (1.0 + 0.25 * stg) * (1.0 + 0.10 * int(dep))
 func eat(p: P, k := 1.0):
 	kills += maxi(1, int(S * 0.7)) if pi == 5 else 1; combo += 1; if skn < SK.size() and combo >= SK[skn]: skn += 1; streak(skn - 1)
-	comt = 1.7; surge = minf(0.38, surge + 0.05); var v = 52.0 * Place.D[pi].w * mult() * DB.worth(lv("gut")) * k * (maxf(1.0, S * 0.7) if pi == 5 else 1.0) * (2.5 if p.vo else 1.0) * (4.0 if p.gun > 0 else 1.0) * tally(CH[p.k], maxi(1, int(S * 0.7)) if pi == 5 else 1) * (7.0 if p.boss else 1.0); kg += v; gain += v; mass += 0.105 * pow(1.09, lv("gut")) * k * (4.0 if p.boss else 1.0); wob = minf(1.5, wob + 0.25); bile = minf(1.0, bile + 0.048 * (1.0 + 0.3 * lv("bile")))
+	comt = 1.7; surge = minf(0.38, surge + 0.05); var v = 52.0 * Place.D[pi].w * mult() * DB.worth(lv("gut")) * k * (maxf(1.0, S * 0.7) if pi == 5 else 1.0) * (2.5 if p.vo else 1.0) * (4.0 if p.gun > 0 else 1.0) * tally(CH[p.k], maxi(1, int(S * 0.7)) if pi == 5 else 1) * (7.0 if p.boss else 1.0); kg += v; gain += v; mass += 0.105 * pow(1.09, lv("gut")) * k * (0.60 if pi == 5 else pow(maxf(1.0, bulk() / maxf(R, 0.1)), 0.60)) * (4.0 if p.boss else 1.0); wob = minf(1.5, wob + 0.25); bile = minf(1.0, bile + 0.048 * (1.0 + 0.3 * lv("bile")))
 	var n = DB.every(lv("again")); if n > 0: bonus += 1; if bonus >= n * (1.0 + 0.2 * given): bonus = 0; given += 1; life = minf(lmax, life + 1.0); note("+1 second", 0.9, Vector3(pos.x, R * 2 + 0.6, pos.z), 24)
 	if p.boss: stop = 0.05
 	if p.lure > 0.0: p.lure = 0.0; deed("called back by name", Vector3(p.x, 1.2, p.z)); sfx.play("giggle", 0, 0.7); wob = 2.0
-	var r = girth(); var nt = int((r - 0.5) / 0.6); if nt > tier: tier = nt; spurt()
+	var r = bulk(); var nt = int((r - 0.5) / 0.6); if nt > tier: tier = nt; spurt()
 func note(s: String, t: float, at: Vector3, sz: int):
 	var w = s.get_slice(" ", 0 if s.unicode_at(0) > 57 else 1)
 	for q in calls: if q[0] == s or (w in ["Wrecked", "drenched", "crushed", "chain", "inside"] and q[3] == w): q[0] = s; q[1] = maxf(q[1], t); q[2] = sz; return
@@ -475,13 +477,13 @@ func swallow(p: P):
 	fear(); if p.boss and R < 1.5 and p.st != HELD: shove(p); return
 	eat(p); var d = Vector3(p.x - pos.x, 0, p.z - pos.z); d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD; bump(d, 0.34); buzz(9)
 	if wcd <= 0.0 and p.st < LIVE and not p.boss and p.mask & 13 == 13: # halfway in, and still alive
-		if nwst < 1 + int(R > 2.4): nwst += 1; p.st = WAIST; p.t = 0.0; p.n = 0; p.a = atan2(d.x, d.z); p.bl = 0.30; p.me = 0.08; p.cut = 0.90; p.mask = 63; p.dg = 0.0; wcd = 1.2; sfx.play("squelch", 3, 0.7); sfx.play("scream", 2, 0.95); spray(Vector3(p.x, 0.5, p.z), 30, 2.4, d * 2.0); buzz(40); return
+		if nwst < 1 + int(bulk() > 2.4): nwst += 1; p.st = WAIST; p.t = 0.0; p.n = 0; p.a = atan2(d.x, d.z); p.bl = 0.30; p.me = 0.08; p.cut = 0.90; p.mask = 63; p.dg = 0.0; wcd = 1.2; sfx.play("squelch", 3, 0.7); sfx.play("scream", 2, 0.95); spray(Vector3(p.x, 0.5, p.z), 30, 2.4, d * 2.0); buzz(40); return
 	var ch = nchew
 	if stg >= 3 and p.st != SWELL: for i in 1 + int(stg >= 5): if randf() < 0.7: limb(p, Vector3(p.x, p.y + 1.1, p.z), d)
 	var free = -1; for i in DB.maws(lv("maw")): if not ch & (1 << i): free = i; break
 	if free >= 0: nchew |= 1 << free; deed("chewed alive", Vector3(p.x, 1.0, p.z)); p.st = CHEW; p.slot = free; p.t = 0; p.n = 0; sfx.play("scream", -2); return
 	if nspk < DB.spikes(lv("ribs")) and randf() < 0.55: nspk += 1; deed("impaled", Vector3(p.x, 1.0, p.z)); p.st = SPIKED; p.d = Q.inverse() * (d + Vector3(0, randf_range(0.25, 1.3), 0)).normalized(); p.tw = randf() * TAU; p.t = 0; p.bl = 0.55; trophies += 1; spray(Vector3(p.x, 1, p.z), 26, 2.2, d * 2.5); sfx.play("crunch"); return
-	if p.st < LIVE and (not p.boss or R > 2.5) and (hero < 1.0 or nstk > 15): p.st = DEAD; mashn += 1; if mash.size() < 24: mash.append([p.x, p.z, p.k, p.a, p.mask, p.sc])
+	if p.st < LIVE and (not p.boss or bulk() > 2.5) and (hero < 1.0 or nstk > 15): p.st = DEAD; mashn += 1; if mash.size() < 24: mash.append([p.x, p.z, p.k, p.a, p.mask, p.sc])
 	if p.st == DEAD: deed("mashed flat", Vector3(p.x, 0.5, p.z)); return
 	hero -= 1.0
 	var over = p.st < LIVE and vel.length() > 1.6; var hit = clampf(1.0 - R * 0.09, 0.55, 1.0)
@@ -590,7 +592,7 @@ func gobble(q):
 	stk.append([q[2], Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized(), 1.0 / S, randf() * TAU, q[5]]); if stk.size() > 44: stk.pop_front()
 func ripe(): # the first time the thing under the furniture looks up at them and is not smaller
 	for m in meats: m.set_shader_parameter("lift", 0.0)
-	eatp = true; S = 1.0; var d = Place.D[pi]; HX = d.hx; HZ = d.hz; ZB = -HZ + 0.4; wscale = 1.0; r0 = R; blood.H = maxf(HX, HZ) * room(EXR.size()); blood.wipe = true; fmat.set_shader_parameter("half_size", Vector2(blood.H, blood.H)); fmat.set_shader_parameter("sc", d.sc); replot()
+	eatp = true; S = 1.0; var d = Place.D[pi]; HX = d.hx; HZ = d.hz; ZB = -HZ + 0.4; wscale = 1.0; r0 = bulk(); blood.H = maxf(HX, HZ) * room(EXR.size()); blood.wipe = true; fmat.set_shader_parameter("half_size", Vector2(blood.H, blood.H)); fmat.set_shader_parameter("sc", d.sc); replot()
 	if not fast: for i in 40: splat(pos.x + randf_range(-8, 8), pos.z + randf_range(-8, 8), randf_range(1.0, 3.0), i % 14, -99.0, randf_range(0.5, 1.0))
 	for p in ps: p.sc = clampf(p.sc, 0.94, 1.06)
 	fear(); flash = 0.7; stop = 0.12; lastst = 9.0; kick = 2.0; shake = 0.6; wob = 3.5; onlens(4); note("Now eat them", 2.6, pos, 46); sfx.play("burst", 3, 0.9); sfx.play("scream", 3, 0.9); sfx.play("giggle", 2, 0.8); buzz(200)
@@ -604,8 +606,8 @@ func underfoot(p: P, d: float): # they have not even noticed you yet
 		var m = LL if p.mask & LL and (randf() < 0.5 or not p.mask & LR) else LR; var g = chunk(p, m, 0, Vector3(p.x, 0.6 * p.sc, p.z), Vector3(dx, 0, dz) * 2.0 + rv(1.0, 3.0)); g.xtra = true; p.mask &= ~m; p.bl = 0.8; fall(p, 60.0); mass += 0.10; going = true
 		deed("ankle chewed through", Vector3(p.x, 1.0, p.z)); spray(Vector3(p.x, 0.5, p.z), 60, 3.0, Vector3(dx, 0, dz) * 2.0, 4.5); splat(p.x, p.z, 2.6, 8 + randi() % 4, randf() * TAU); sfx.play("rip", 3, 0.8); sfx.play("crunch", 3, 0.8); sfx.play("scream", 4, 0.85); shake = 0.4; wob = 2.0; buzz(60)
 func city(dt: float): # New York shrinks round you as you grow, the way a real one would
-	if R > 2.5 and S < 360.0: # keep the monster the same size on screen and scale the world instead
-		var f = maxf(2.5 / R, 1.0 - 0.9 * dt); S /= f; mass = pow(R * f / 0.5, 1.0 / 0.44); R *= f; Rv *= f; pos *= f; look *= f; blood.H *= f; var q = maxf(0.3, 1.0 / S) / maxf(0.3, 1.0 / (S * f))
+	if R > 2.0 and S < 360.0: # keep the monster the same size on screen and scale the world instead
+		var f = maxf(2.0 / R, 1.0 - 0.9 * dt); S /= f; mass = pow(R * f / 0.5, 1.0 / 0.44); R *= f; Rv *= f; pos *= f; look *= f; blood.H *= f; var q = maxf(0.3, 1.0 / S) / maxf(0.3, 1.0 / (S * f))
 		for p in ps: p.x *= f; p.z *= f; p.tx *= f; p.tz *= f; p.sc *= q
 		for g in gibs: g.p.x *= f; g.p.z *= f; g.sc *= q
 		for p in pl.props: p.x *= f; p.z *= f; p.r *= f; p.h *= f; p.need *= f; p.n.position *= f; p.n.scale *= f
@@ -641,7 +643,7 @@ func loot(q, car: bool): # breaking things pays, and pays more the longer you ke
 	if wreck >= 3: note("Wrecked x%d" % wreck, 1.0, Vector3(pos.x, R * 2.0 + 0.8, pos.z), 24 + mini(22, wreck * 2)); sfx.play("tick", 0, 0.7 + minf(0.6, wreck * 0.04))
 	if wreck % 6 == 0: for i in 3: collect([AL, AR, LL, LR].pick_random())
 func topple(q): # a whole building goes, with everyone in it
-	var n: int = q.ppl; kills += n; combo += mini(n, 40); comt = 2.2; var v = 62.0 * Place.D[pi].w * mult() * DB.worth(lv("gut")) * n; kg += v; gain += v; mass *= 1.0 + clampf(q.r / R, 0.1, 1.2) * 0.065; life = minf(lmax, life + 0.5); var jn = fallen.filter(func(t): return t[4] != null).size(); fallen.append([q.n, 0.0, q.n.scale.y, 1.0 if randf() < 0.5 else -1.0, pl.jets(q.n, q.n.scale.y) if not fast and (jn < 5 - thrift or (q.r > R * 0.8 and jn < 7 - thrift)) else null, false]); q.n.visible = true
+	var n: int = q.ppl; kills += n; combo += mini(n, 40); comt = 2.2; var v = 62.0 * Place.D[pi].w * mult() * DB.worth(lv("gut")) * n; kg += v; gain += v; mass *= 1.0 + clampf(q.r / bulk(), 0.1, 1.2) * 0.065; life = minf(lmax, life + 0.5); var jn = fallen.filter(func(t): return t[4] != null).size(); fallen.append([q.n, 0.0, q.n.scale.y, 1.0 if randf() < 0.5 else -1.0, pl.jets(q.n, q.n.scale.y) if not fast and (jn < 5 - thrift or (q.r > R * 0.8 and jn < 7 - thrift)) else null, false]); q.n.visible = true
 	closeup(Vector3(q.x, 0, q.z))
 	shake = minf(0.9, shake + 0.35); kick = maxf(kick, 1.2); wob = 3.0; sfx.play("burst", 3, 0.55); sfx.play("crunch", 4, 0.5); sfx.play("scream", 1); buzz(90); coat = minf(1.0, coat + 0.2); surge = minf(0.5, surge + 0.12); note("%s inside" % n, 1.4, Vector3(q.x, minf(q.h, 6.0), q.z), 30 + mini(20, n / 20)); onlens(2); var c = Vector3(q.x, 0, q.z)
 	for i in 6: spray(c + Vector3(randf_range(-1, 1) * q.r, q.h * (0.15 + 0.13 * i), randf_range(-1, 1) * q.r), 34, 5.0 + q.r, Vector3.ZERO, 5.0)
@@ -850,7 +852,7 @@ func sim(dt: float):
 	if pi < 5 and eatp and pi < int(save.get("out", 0)) and raw() > gorge * 1.12 and ending <= 0: onward(); return # only into places you have already earned
 	if pi < 5 and raw() > gorge and ending <= 0 and mad <= 0: erupt()
 	if pi == 5: city(dt)
-	elif ex < EXR.size() and R > r0 + EXR[ex] and ending <= 0: expand()
+	elif ex < EXR.size() and bulk() > r0 + EXR[ex] and ending <= 0: expand()
 	if panic and not rush and life < 7.0 and mad <= 0 and ending <= 0: rush = true; note("Stampede", 1.6, Vector3(pos.x, R * 2.2 + 0.9, pos.z), 40); sfx.play("scream", 2); shake = maxf(shake, 0.4)
 	if rush: for i in 3: var p = ps[randi() % ps.size()] if ps.size() else null; if p and p.st == FLEE and randf() < dt * 20: p.tx = clampf(pos.x + randf_range(-3, 3), -HX + 1.4, HX - 1.4); p.tz = clampf(pos.z + randf_range(-3, 3), ZB + 0.6, HZ - 1.4); p.t = 2.5
 	wscale = lerpf(wscale, HX / Place.D[pi].hx, 1.0 - exp(-9 * dt)); wlow = lerpf(wlow, clampf(1.0 - (R - 0.9) * 0.42, 0.16, 1.0), 1.0 - exp(-3.0 * dt)); pl.shell.scale = Vector3(wscale, wlow / minf(S, 1.0), wscale); hunger(); rdy = maxf(0.0, rdy - dt); gaint -= dt
@@ -1051,7 +1053,7 @@ func crowd(dt: float):
 				if p.me >= 1.85 and dies > 0: dies -= 1; p.st = DEAD; eat(p); deed("melted down", Vector3(p.x, 0.7, p.z)); shred(p, Vector3(p.x, 0.7, p.z), 1.4); sfx.play("squelch", 0, 0.8)
 			GRAPPLE:
 				p.t += dt; p.a = atan2(-dx, -dz); var need = 3 + save.runs / 12; p.x += dx / d * dt * (1.5 - 0.45 * p.grips); p.z += dz / d * dt * (1.5 - 0.45 * p.grips); p.x = clampf(p.x, -HX + 0.5, HX - 0.5); p.z = clampf(p.z, ZB, HZ - 0.5)
-				if p.grips >= need or R > 2.1:
+				if p.grips >= need or bulk() > 2.1:
 					if p.t > 0.5: var o = Vector3(p.x, 1.6, p.z); eat(p); deed("dismembered", o); p.st = DEAD; p.b = Basis(Vector3.UP, p.a); shred(p, o, 6); shred(p, o, 4); onlens(3); sfx.play("rip", 4); sfx.play("crunch", 3); shake = 0.6; kick = 0.8; for a in arms: if a.p == p: a.p = null; a.m = 0; a.cd = 0.4
 				elif p.t > 1.5: p.st = FLEE; shove(p); p.grips = 0; p.t = 1.5; for a in arms: if a.p == p: a.p = null; a.m = 0; a.cd = 1.1
 	var w = 0; for p in ps: if p.st != DEAD: ps[w] = p; w += 1
@@ -1190,17 +1192,17 @@ func setm(name: String, n: int, b: Basis, o: Vector3, c := Color(-1, 0, 0)):
 	mbuf[name] = a
 func done(name: String, n: int): var u: MultiMesh = mm[name]; n = mini(n, u.instance_count); u.visible_instance_count = n; if n > 0: rs.multimesh_set_buffer(u.get_rid(), mbuf[name])
 func upto(d: Vector3, tw := 0.0) -> Basis: var x = d.cross(Vector3(0.1, 0.2, 1)).normalized(); var b = Basis(x, d, x.cross(d)); return b * Basis(Vector3.UP, tw) if tw != 0.0 else b
-func far_off(r: float) -> float: return 2.6 + 10.4 * r if r > 0.3 else 5.0 + 2.4 * r # you never cover more than about half the width of the picture, whatever size you are
+func far_off(r: float) -> float: return 5.0 + 2.4 * r if r <= 0.3 else 2.6 + 10.4 * r + 4.6 * maxf(0.0, r - 0.6) # you never cover more than about a third of the width of the picture, whatever size you are
 var fdir: Array = []; var mugs: Array = []
 func faces(vw: Vector3, wd: Vector3): # the few faces that matter get the best places, and nothing else is allowed to grow over them
-	fdir.clear(); var most = 2 if Rv < 1.0 else (3 if Rv < 2.0 else 6); var nf = 13 if Rv < 2.0 else 29
+	fdir.clear(); var most = 2 if Rv < 1.0 else (3 if Rv < 1.7 else 6); var nf = 13 if Rv < 1.7 else 29
 	for i in nf:
 		var y = 1.0 - (i * 2 + 1) / float(nf); var w = sqrt(1.0 - y * y); var d = Q * Vector3(sin(i * 2.39996 + 2.1) * w, y, cos(i * 2.39996 + 2.1) * w); var see = d.dot(vw)
 		if fdir.size() >= most: return
 		if see > 0.34 and d.dot(wd) < 0.70 and not clear_of(d, 0.52): fdir.append([i, d, smoothstep(0.34, 0.50, see)])
 func fsize(i: int, big: float) -> float: return lerpf((minf(1.5, Rv * 3.0) + Rv * 4.6 + maxf(0.0, Rv - 1.8) * 1.2) * (0.84 + 0.30 * fmod(i * 0.618, 1.0)), Rv * (4.9 if fdir.size() and fdir[0][0] == i else 2.3 + 1.1 * fmod(i * 0.618, 1.0)), big) # one great face when you are small, a crowd of them when you are huge
 func clear_of(d: Vector3, near: float) -> bool: # true when a face is already there
-	if Rv >= 2.0: near = 1.0 - (1.0 - near) * 0.62
+	if Rv >= 1.7: near = 1.0 - (1.0 - near) * 0.62
 	for q in fdir: if d.dot(q[1]) > near: return true
 	return false
 func scraps(o: Dictionary):
@@ -1247,7 +1249,7 @@ func draw_world(dt: float):
 			FEAR: clip = 11; fr = fposmod(p.f * 0.8, 1.0) * 12
 			WAIST: clip = 2; fr = fposmod(p.f * 1.5, 1.0) * NF
 			_: fr = fposmod(p.f * 1.6, 1.0) * 16
-		var n: int = CN[clip]; var base: int = CB[clip]; var fi = floorf(fr); mx = fr - fi; f0 = base + fmod(fi, n); f1 = base + fmod(fi + 1, n); var s = p.sc
+		var n: int = CN[clip]; var base: int = CB[clip]; var fi = floorf(fr); mx = fr - fi; f0 = base + fmod(fi, n); f1 = base + fmod(fi + 1, n); var s = p.sc * (1.0 + 0.32 * smoothstep(0.9, 1.9, Rv))
 		if clip != p.clip: p.bt = 0.0 if p.clip >= 0 else 1.0; p.clip = clip
 		if p.bt < 1.0: p.bt += dt / 0.18; var e = smoothstep(0.0, 1.0, p.bt); f1 = f0 if mx < 0.5 else f1; f0 = p.last; mx = e
 		else: p.last = f0 if mx < 0.5 else f1
@@ -1301,7 +1303,7 @@ func draw_world(dt: float):
 	# your body
 	if pl.glass: pl.glass.set_shader_parameter("body", Vector4(c.x, c.y, c.z, Rv if on else 0.0))
 	if pl.hose: pl.hose.surface_get_material(0).set_shader_parameter("body", Vector4(c.x, c.y, c.z, Rv if on else 0.0))
-	var big := smoothstep(1.5, 2.4, Rv) # from here on you are not one monster with a face, you are a place with people in it
+	var big := smoothstep(1.35, 1.95, Rv) # from here on you are not one monster with a face, you are a place with people in it
 	var inv = Q.inverse(); heap.position = c; heap.visible = Rv > 0.05 and on; hm.set_shader_parameter("R", Rv); hm.set_shader_parameter("wob", wob); hm.set_shader_parameter("tm", t); hm.set_shader_parameter("q", inv); slv += ((vel * 0.62 - slp) * 95.0 - slv * 7.5) * minf(dt, 0.034); slp += slv * minf(dt, 0.034); hm.set_shader_parameter("vel", slp); hm.set_shader_parameter("bump", bumps); hm.set_shader_parameter("gorge", bile); hm.set_shader_parameter("coat", maxf(coat, 0.3)); fmat.set_shader_parameter("aim", Vector4(aim.x, aim.z, blast(), 1.0) if bile >= 1.0 and aimn > 3 and mode == "run" else Vector4(0, 0, 0, 0))
 	tm_arm.set_shader_parameter("tm", t); tm_gut.set_shader_parameter("tm", t); tm_vine.set_shader_parameter("tm", t); var ne = 0; var nt = 0; var nm = 0; var nr = 0; var na = 0; var nc = 0; var bone = Color(1, 1, 1)
 	if on:
