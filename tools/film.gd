@@ -16,15 +16,18 @@ func go(a):
 	for p in c: if not seen.has(p.k) and cast.size() < 4: seen[p.k] = 1; cast.append(p)
 	g.ps.assign(cast); g.gibs.clear(); g.offal.clear(); g.dn = 0; g.spawn = 99.0; var cx = 0.0; var cz = 0.0; g.pos = Vector3(0, 0, 0); g.look = g.pos; var at0 = Vector3(0, 0, g.R + 2.6)
 	for i in cast.size(): var p = cast[i]; p.x = at0.x + (i - 1.5) * 0.95; p.z = at0.z + (i % 2) * 0.5; p.vx = 0; p.vz = 0; p.st = 1; p.t = 9.0; p.tx = p.x + (i - 1.5) * 0.4; p.tz = p.z + 9.0; p.a = 0.0; p.hud = 0
-	var times: Array = {"run": [14, 19, 24, 29, 34, 39, 44, 49], "maim": [2, 8, 16, 26, 40, 60, 80, 100], "grab": [4, 10, 16, 22, 28, 36, 46, 60], "swell": [10, 26, 42, 54, 66, 76, 84, 88, 93, 98, 116, 150] if a.size() < 4 else (([10, 42, 66, 84]) if a[3] == "a" else [88, 93, 98, 130]), "melt": [6, 20, 34, 48, 62, 76, 90, 104]}[k]
+	var times: Array = {"run": [14, 19, 24, 29, 34, 39, 44, 49], "maim": [2, 8, 16, 26, 40, 60, 80, 100], "grab": [4, 10, 16, 22, 28, 36, 46, 60], "swell": [10, 26, 42, 54, 66, 76, 84, 88, 93, 98, 116, 150] if a.size() < 4 else (([10, 42, 66, 84]) if a[3] == "a" else [88, 93, 98, 130]), "crush": [5, 11, 17, 22, 27, 32, 44, 90], "melt": [6, 20, 34, 48, 62, 76, 90, 104]}[k]
 	if k == "maim": for p in cast: g.maim(p)
 	if k == "swell": for i in cast.size(): g.infect(cast[i], 0, 0.02 * i)
 	if k == "melt": for p in cast: p.st = 10; p.t = 0.0; p.step = 0; p.me = 0.3
+	if k == "crush": g.pos = Vector3(0, 0, -0.5); g.look = g.pos; for i in cast.size(): var p = cast[i]; p.x = (i - 1.5) * 0.75; p.z = 0.5; p.tz = 9.0
 	if k == "grab": for i in cast.size(): var p = cast[i]; p.x = g.pos.x + (i - 1.5) * 0.9; p.z = g.pos.z + g.R + 0.9; p.tz = p.z + 6.0
 	sheet = Image.create(W * (times.size() / 2), H * 2, false, Image.FORMAT_RGB8); var n_ = 0; var f = 0; var focus = at0
 	while n_ < times.size():
+		if k == "crush": g.arms.clear(); g.vel = Vector3(0, 0, 2.2 if f < 44 else -3.0); focus = Vector3(0, 0, 0.9)
+		if k == "crush" and f == 2: for i in 3: cast[i].x = (i - 1) * 0.55; cast[i].z = 0.4; g.grind(cast[i], Vector3((i - 1) * 0.75, 0, 1.0).normalized())
 		g.stop = 0.0; g.spawn = 99.0; g.life = g.lmax; g.pops.clear(); g.sim(1 / 60.0); g.draw_world(1 / 60.0); g.blood.flush(1 / 60.0); f += 1; if f % 30 == 0: await process_frame
-		var alive = g.ps.filter(func(q): return q in cast); if alive.size(): focus = Vector3(); for q in alive: focus += Vector3(q.x, 0, q.z) / alive.size()
+		var alive = g.ps.filter(func(q): return q in cast); if alive.size() and k != "crush": focus = Vector3(); for q in alive: focus += Vector3(q.x, 0, q.z) / alive.size()
 		if k == "grab": focus = g.pos + Vector3(0, 0, 0.5)
 		if f == times[n_]:
 			g.look = focus; g.lens.clear(); g.flash = 0.0; g.shake = 0.0; for q in 2: g.look = focus; g.draw_world(0.001)
