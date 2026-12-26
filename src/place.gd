@@ -61,8 +61,7 @@ func kit(k: String, v: int) -> ArrayMesh:
 			if k == "taxi": rbox(g, Vector3(0.6, 0.18, 0.2), 0.05, T.call(0, 1.58, -0.3), Color(1, 0.8, 0.35) * 1.2)
 			if k == "police": rbox(g, Vector3(0.5, 0.13, 0.24), 0.05, T.call(-0.3, 1.56, -0.3), Color(1.6, 0.05, 0.05)); rbox(g, Vector3(0.5, 0.13, 0.24), 0.05, T.call(0.3, 1.56, -0.3), Color(0.05, 0.2, 1.9))
 		"cart":
-			rbox(a, Vector3(1.0, 0.7, 0.65), 0.06, T.call(0, 0.65, 0), Color(0.50, 0.04, 0.03)); rbox(a, Vector3(1.05, 0.05, 0.7), 0.02, T.call(0, 1.02, 0), steel); for j in 2: cyl(a, 0.02, 0.02, 1.2, T.call(-0.42 + 0.84 * j, 1.4, -0.2), steel, 8); cyl(a, 0.22, 0.22, 0.05, Transform3D(Basis(Vector3.FORWARD, PI / 2), Vector3(-0.54 + 1.08 * j, 0.24, 0)), black, 14)
-			for j in 8: rbox(a, Vector3(0.18, 0.05, 1.1), 0.02, T.call(-0.63 + j * 0.18, 2.0, -0.1), Color(0.6, 0.05, 0.03) if j % 2 else Color(0.75, 0.70, 0.6))
+			rbox(a, Vector3(1.0, 0.7, 0.65), 0.06, T.call(0, 0.65, 0), Color(0.50, 0.04, 0.03)); rbox(a, Vector3(1.05, 0.05, 0.7), 0.02, T.call(0, 1.02, 0), steel); for j in 2: cyl(a, 0.22, 0.22, 0.05, Transform3D(Basis(Vector3.FORWARD, PI / 2), Vector3(-0.54 + 1.08 * j, 0.24, 0)), black, 14)
 		"bin": cyl(a, 0.27, 0.33, 0.85, T.call(0, 0.43, 0), Color(0.06, 0.11, 0.08), 16); cyl(a, 0.35, 0.30, 0.1, T.call(0, 0.9, 0), steel * 0.7, 16); ball(a, Vector3(0.2, 0.15, 0.2), Vector3(0.05, 0.95, 0), black * 2)
 		"hydrant": cyl(a, 0.16, 0.13, 0.6, T.call(0, 0.3, 0), Color(0.55, 0.03, 0.02), 14); ball(a, Vector3(0.15, 0.13, 0.15), Vector3(0, 0.62, 0), Color(0.55, 0.03, 0.02)); cyl(a, 0.07, 0.07, 0.42, Transform3D(Basis(Vector3.FORWARD, PI / 2), Vector3(0, 0.42, 0)), Color(0.55, 0.4, 0.05), 10)
 		"bar":
