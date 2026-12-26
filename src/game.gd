@@ -1088,7 +1088,7 @@ func star(o, at: Vector3) -> bool: # bigger, lit, with room round it. never two 
 	staro = o; starc = not o is P; starl = 4.2; o.me = 0.0
 	if o is P: o.bl = 0.0 # you have to see who it is first
 	starp = at; starw = pos; starx = 1.0 if at.x > pos.x else -1.0; scd = maxf(1.1, 2.6 - 0.25 * stg); sfx.play("scream", 3, 0.8); return true
-func grow(o) -> float: return lerpf(1.0, (1.0 + clampf((R - 0.5) * 1.0, 0.25, 1.15)) * maxf(1.0, 0.9 / maxf(0.2, o.sc)), smoothstep(0.0, 1.0, stark)) if o == staro and o != null else 1.0
+func grow(o) -> float: return lerpf(1.0, (1.0 + clampf((R - 0.5) * 1.0, 0.25, 1.15)) * maxf(1.0, 0.48 / maxf(0.2, o.sc)), smoothstep(0.0, 1.0, stark)) if o == staro and o != null else 1.0
 func starlight(dt: float):
 	if staro == null: scd -= dt; stark = maxf(0.0, stark - dt * 3.5); return
 	starl -= dt; stark = minf(1.0, stark + dt * 6.0); var gone = staro.st == DEAD if staro is P else (staro.dead or staro.mush >= 1.0)
