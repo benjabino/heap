@@ -1,7 +1,7 @@
 shader_type spatial;
 vec4 lin(vec4 c) { return vec4(pow(c.rgb, vec3(2.2)), c.a); } // colour maps are decoded here so every GPU agrees
 uniform sampler2D alb : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D nm : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D ro : filter_linear_mipmap, repeat_enable; uniform sampler2D blood : filter_linear; uniform sampler2D fleshh : filter_linear_mipmap, repeat_enable;
-uniform vec2 half_size = vec2(17.0); uniform sampler2D flesh : filter_linear_mipmap, repeat_enable; uniform float sc = 0.17; uniform float dim = 0.6; uniform int marks = 2; uniform float rot = 0.0; uniform float S = 1.0; uniform vec4 ring = vec4(0.0); uniform vec3 me = vec3(0.0); uniform vec4 aim = vec4(0.0); uniform vec4 tele[6]; uniform vec2 telk[6]; uniform float tw = 0.5;
+uniform vec2 half_size = vec2(17.0); uniform sampler2D flesh : filter_linear_mipmap, repeat_enable; uniform float sc = 0.17; uniform float dim = 0.6; uniform int marks = 2; uniform float rot = 0.0; uniform float S = 1.0; uniform vec4 ring = vec4(0.0); uniform vec3 me = vec3(0.0); uniform vec4 aim = vec4(0.0); uniform vec4 tele[6]; uniform vec2 telk[6]; uniform float tw = 0.5; uniform vec4 star = vec4(0.0);
 varying vec2 w;
 void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
 void fragment() {
@@ -37,7 +37,8 @@ void fragment() {
 	for (int i = 0; i < 6; i++) { // where it is about to hurt
 		float k = telk[i].x; if (k < 0.0) { continue; } float hot = 0.6 + 0.4 * sin(TIME * (14.0 + 26.0 * k)); vec3 rc = vec3(0.80, 0.014, 0.010) * (0.30 + 1.0 * smoothstep(0.40, 0.60, n * 0.5 + n2 * 0.5));
 		if (telk[i].y > 0.0) { vec2 tv = w - tele[i].zw; float dd = length(tv) / telk[i].y; float vn = smoothstep(0.075, 0.0, abs(texture(fleshh, w * 0.55 + 0.3).r - 0.47)); float edge = dd + (n2 - 0.5) * 0.10; em += vec3(0.75, 0.012, 0.010) * (step(edge, 1.0) * (0.05 + (0.10 + 1.15 * vn) * step(edge, k)) + 0.85 * smoothstep(0.17, 0.0, abs(edge + (n - 0.5) * 0.22 - 1.0)) * (0.25 + 0.75 * max(vn, smoothstep(0.42, 0.58, n2)))) * hot; c = mix(c, vec3(0.05, 0.002, 0.003), step(edge, max(k, 0.0)) * 0.72); }
-		else { vec2 o = w - tele[i].xy; float f = dot(o, tele[i].zw); float sd = abs(o.x * tele[i].w - o.y * tele[i].z); float on = step(0.4, f) * step(f, 15.0); em += rc * on * (step(sd, tw) * (0.12 + 0.55 * step(f, 15.0 * k)) + smoothstep(0.07, 0.0, abs(sd - tw))) * hot; } }
+		else { vec2 o = w - tele[i].xy; float f = dot(o, tele[i].zw); float sd = abs(o.x * tele[i].w - o.y * tele[i].z); float vn = smoothstep(0.075, 0.0, abs(texture(fleshh, w * 0.55 + 0.3).r - 0.47)); float rg = sd / tw + (n - 0.5) * 0.55 + (n2 - 0.5) * 0.35; float on = smoothstep(0.2, 1.2, f) * smoothstep(15.0, 11.5, f + (n2 - 0.5) * 3.0); float got = step(f + (n - 0.5) * 1.6, 15.0 * k); em += vec3(0.75, 0.012, 0.010) * on * smoothstep(1.06, 0.92, rg) * (0.06 + (0.12 + 1.10 * vn) * got + 0.55 * vn * smoothstep(0.55, 1.0, rg)) * hot; c = mix(c, vec3(0.05, 0.002, 0.003), on * smoothstep(1.06, 0.92, rg) * got * 0.70); } }
 	EMISSION = em + em0;
+	c *= 1.0 + star.w * mix(0.75, -0.58, smoothstep(star.z * 0.8, star.z * 1.9, length(w - star.xy) + (n - 0.5) * 0.6));
 	ALBEDO = c; ROUGHNESS = mix(max(0.62, texture(ro, w * sc).r), 0.17 + 0.22 * n, wet); SPECULAR = mix(0.35, 0.20, wet);
 }
