@@ -12,8 +12,8 @@ func _ready():
 	go = make("Keep going", panel, Color(0.66, 0.07, 0.06), func(): show_menu(false))
 	up = make("End run and upgrade", panel, Color(0.36, 0.055, 0.05), func(): show_menu(false); g.panic = true; g.life = 0.0)
 	info = Label.new(); info.add_theme_font_override("font", g.narrow); info.add_theme_font_size_override("font_size", 12); info.modulate = Color(1, 0.8, 0.75, 0.35); info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; panel.add_child(info)
-	wipe = make("Restart save", panel, Color(0.13, 0.035, 0.035), restart)
-func show_menu(on: bool): sure = false; wipe.text = "Restart save"; panel.visible = on; g.hud.visible = not on; info.text = "%d fps   sharpness %d%%%s   saver %d" % [roundi(g.fpsn), roundi(get_viewport().scaling_3d_scale * 100), "+" if g.upsc else "", g.thrift]; g.drag = Vector2(); g.pid = -1
+	wipe = make("Erase my save", panel, Color(0.13, 0.035, 0.035), restart)
+func show_menu(on: bool): sure = false; wipe.text = "Erase my save"; panel.visible = on; g.hud.visible = not on; info.text = "%d fps   sharpness %d%%%s   saver %d" % [roundi(g.fpsn), roundi(get_viewport().scaling_3d_scale * 100), "+" if g.upsc else "", g.thrift]; g.drag = Vector2(); g.pid = -1
 func restart(): # one tap asks, the second one does it
 	if not sure: sure = true; wipe.text = "Erase everything? Tap again"; return
 	show_menu(false); g.wipe()

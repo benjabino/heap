@@ -54,5 +54,5 @@ void fragment() {
 	float fz = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0); float up_ = clamp(dot(NORMAL, normalize((VIEW_MATRIX * vec4(0.25, 0.35, -0.9, 0.0)).xyz)) + 0.25, 0.0, 1.0); EMISSION = vec3(0.17, 0.25, 0.36) * fz * up_ * (0.45 + 0.55 * h.r) * (0.75 + 0.30 * clamp(R - 1.2, 0.0, 2.5));
 	float wetc = max(max(torn, seam), smoothstep(0.52, 0.66, mv.g) * skn * 0.35); wetc = max(wetc, 1.0 - skn) * (1.0 - pale * 0.7); tr = mix(tr, 0.12, max(torn, seam) * 0.8); tr = mix(tr, 0.46, pale);
 	EMISSION += c * 0.10 * (1.0 - pit); ALBEDO = max(c * 1.08 * mix(0.62 + 0.76 * mh, 0.88 + 0.24 * mh, skn), vec3(0.0)); ROUGHNESS = clamp(tr + (0.5 - mh) * 0.35, 0.05, 1.0); SPECULAR = mix(0.30, 0.60, wetc); CLEARCOAT = 0.55 * wetc; CLEARCOAT_ROUGHNESS = 0.07; BACKLIGHT = mix(vec3(0.07, 0.010, 0.008), vec3(0.09, 0.035, 0.026), skn);
- float sd_ = stage((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, 0.34); ALBEDO *= sd_; EMISSION *= sd_; SPECULAR *= sd_;
+ float sd_ = stage((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, 0.14); ALBEDO *= sd_; EMISSION *= sd_; SPECULAR *= sd_;
 }
