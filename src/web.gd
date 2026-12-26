@@ -1,7 +1,7 @@
 class_name Web extends Control
 # The upgrade screen: your real body in the middle, with every mutation hanging off it by a sinew.
 signal bought(k); signal hunt
-var g; var sel := "arms"; var t := 0.0; var pop := {}; var seen: Array = []; var anton: Font; var body: Font; var bold: Font; var note := ""; var sheet := ""; var hot := 0.0; var pv := 0; var hold := -1.0; var gap := 0.4; var shown := 0.0; var tk := 0
+var over := false; var t2 := 0.0; var got := []; var g; var sel := "arms"; var t := 0.0; var pop := {}; var seen: Array = []; var anton: Font; var body: Font; var bold: Font; var note := ""; var sheet := ""; var hot := 0.0; var pv := 0; var hold := -1.0; var gap := 0.4; var shown := 0.0; var tk := 0
 const CY := 262.0
 func _init(game, f1, f2, f3): g = game; anton = f1; body = f2; bold = f3; set_anchors_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP
 func lv(k) -> int: return g.save.lv.get(k, 0)
@@ -25,6 +25,9 @@ func buy(k) -> bool:
 func rb() -> Rect2: return Rect2(18, size.y - 150, size.x - 36, 54)
 func rh() -> Rect2: return Rect2(18, size.y - 86, size.x - 36, 62)
 func _gui_input(e):
+	if over: # one tap, once there has been time to see it
+		if e is InputEventMouseButton and e.pressed and e.button_index == 1 and t2 > 0.6: over = false; t = 0.0; g.sfx.play("squelch", 0, 0.7); g.buzz(20)
+		return
 	if e is InputEventMouseButton and not e.pressed: hold = -1.0
 	if e is InputEventMouseButton and e.pressed and e.button_index == 1:
 		for k in DB.U:
@@ -42,6 +45,7 @@ func _gui_input(e):
 			g.pi = pv; g.save.at = pv; g.store(); hunt.emit()
 func _process(dt):
 	if not visible: return
+	if over: t2 += dt; self_modulate.a = 1.0; queue_redraw(); return
 	t += dt
 	if hold >= 0: hold += dt; if hold > gap: hold = 0.0; gap = maxf(0.12, gap * 0.82); if not buy(sel): hold = -1.0
 	if g.kg > 0 and t > 0.35 and shown < g.save.kg and t < 2.0: # what you ate lands on the pile, thump by thump
@@ -52,7 +56,19 @@ func _process(dt):
 	hot = maxf(0.0, hot - dt * 2.0)
 	for k in pop: pop[k] = maxf(0.0, pop[k] - dt * 1.9)
 	queue_redraw()
+func stat(y: float, a: String, b: String, k: int): # one line of what you did, slapped down in turn
+	var u = clampf((t2 - 0.35 - k * 0.16) * 7.0, 0, 1); if u <= 0.0: return
+	draw_string(bold, Vector2(40, y), a, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.86, 0.68, 0.58, u)); draw_string(anton, Vector2(size.x - 340, y + 2), b, HORIZONTAL_ALIGNMENT_RIGHT, 300, int(28 + 10 * (1.0 - u)), Color(1.0, 0.94, 0.86, u)); draw_rect(Rect2(40, y + 12, (size.x - 80) * u, 2), Color(0.46, 0.05, 0.04, 0.8))
+func over_draw():
+	var W = size.x; draw_rect(Rect2(0, 0, W, size.y), Color(0.030, 0.004, 0.006, 0.86)); var op: String = got[4]; var y = size.y * 0.17
+	for i in 23: var x = W * (i + 0.5) / 23.0; var l = (46.0 + 74.0 * absf(sin(i * 2.7)) * absf(cos(i * 1.3))) * clampf(t2 * 2.2 - 0.02 * i, 0, 1); var w = 5.0 + 6.0 * absf(sin(i * 5.1)); draw_rect(Rect2(x - w, 0, w * 2.0, l), Color(0.40, 0.012, 0.016)); draw_circle(Vector2(x, l), w, Color(0.40, 0.012, 0.016)); draw_circle(Vector2(x - w * 0.3, l), w * 0.3, Color(1, 0.5, 0.45, 0.35)) # it runs down from the top
+	txt(anton, "%s is open" % op if op != "" else "You bled out", Vector2(W / 2, y + 30), 46, Color(1.0, 0.80, 0.40) if op != "" else Color(0.98, 0.90, 0.82)); txt(bold, "You outgrew %s" % got[5].to_lower() if op != "" else "%s needs you at %s" % [got[5], got[7]], Vector2(W / 2, y + 60), 19, Color(0.93, 0.50, 0.38))
+	var u = clampf((t2 - 0.15) * 5.0, 0, 1); txt(anton, got[2], Vector2(W / 2, y + 150), int(84 + 40 * (1.0 - u)), Color(1, 0.95, 0.88, u)); txt(bold, "tall, your biggest here" if got[3] else "tall", Vector2(W / 2, y + 178), 20, Color(1.0, 0.78, 0.36, u) if got[3] else Color(0.86, 0.68, 0.58, u))
+	var p = got[6]; stat(y + 236, "People eaten", str(got[0]), 0); stat(y + 284, "Meat gained", DB.fmt(got[1]), 1); stat(y + 332, "Heads", str(p[0]), 2); stat(y + 380, "Arms and legs", str(p[1] + p[2]), 3); stat(y + 428, "Torsos", str(p[3]), 4)
+	if t2 > 1.2 and sheet.begins_with("Body"): wraptx(bold, sheet, Vector2(30, y + 470), W - 60, 17, Color(1.0, 0.78, 0.36, clampf((t2 - 1.2) * 4.0, 0, 1)) if sheet.begins_with("Body") else Color(0.90, 0.62, 0.52, clampf((t2 - 1.2) * 4.0, 0, 1)))
+	var q = rh(); draw_rect(q, Color(0.66, 0.07, 0.06).lightened(0.06 + 0.06 * sin(t2 * 5.0))); txt(anton, "Feed the mound", q.get_center() + Vector2(0, 10), 27, Color(1, 0.95, 0.9))
 func _draw():
+	if over: over_draw(); return
 	var c = center(); var col_bone = Color(0.94, 0.86, 0.72)
 	for k in DB.U:
 		if not open(k): continue
@@ -67,19 +83,19 @@ func _draw():
 		if not open(k): continue
 		var p = at(k); var n = lv(k); var mx = n >= DB.U[k].max; var can = not mx and g.save.kg >= cost(k); var pp: float = pop.get(k, 0.0); if pp > 1.0 and n == 0: continue
 		var r = 27.0 * (1.0 + 0.4 * sin(clampf(pp, 0.0, 1.0) * PI) + (0.035 * sin(t * 6.0) if can else 0.0))
-		draw_circle(p, r + 4.0, Color(0.03, 0.005, 0.007)); draw_circle(p, r, Color(0.36, 0.055, 0.05) if n > 0 else Color(0.13, 0.035, 0.035)); draw_circle(p - Vector2(r * 0.25, r * 0.35), r * 0.5, Color(1, 0.6, 0.5, 0.07)); draw_arc(p, r, 0, TAU, 40, Color.WHITE if sel == k else (Color(1.0, 0.72, 0.25) if can else Color(0.42, 0.13, 0.12)), 3.5 if sel == k else 2.4, true)
+		draw_circle(p, r + 4.0, Color(0.03, 0.005, 0.007)); draw_circle(p, r, Color(0.36, 0.055, 0.05) if n > 0 else Color(0.20, 0.050, 0.048)); draw_circle(p - Vector2(r * 0.25, r * 0.35), r * 0.5, Color(1, 0.6, 0.5, 0.07)); draw_arc(p, r, 0, TAU, 40, Color.WHITE if sel == k else (Color(1.0, 0.72, 0.25) if can else Color(0.42, 0.13, 0.12)), 3.5 if sel == k else 2.4, true)
 		if n > 0: draw_arc(p, r + 4.5, -PI / 2, -PI / 2 + TAU * n / DB.U[k].max, 40, Color(0.92, 0.80, 0.58), 2.6, true)
 		if not mx and not can: draw_arc(p, r - 1.0, -PI / 2, -PI / 2 + TAU * clampf(shown / cost(k), 0.0, 1.0), 40, Color(1.0, 0.62, 0.20, 0.95), 4.0, true)
 		if pp > 0.0: draw_arc(p, r + (1.0 - clampf(pp, 0, 1)) * 34.0, 0, TAU, 40, Color(1, 0.75, 0.5, clampf(pp, 0, 1)), 4.0, true)
-		draw_set_transform(p, 0, Vector2.ONE * r / 27.0); icon(k, Color(0.96, 0.88, 0.74) if n > 0 or can else Color(0.55, 0.42, 0.38)); draw_set_transform(Vector2.ZERO)
+		draw_set_transform(p, 0, Vector2.ONE * r / 27.0); icon(k, Color(0.96, 0.88, 0.74) if n > 0 or can else Color(0.82, 0.64, 0.56)); draw_set_transform(Vector2.ZERO)
 	var W = size.x
 	for i in 13: draw_rect(Rect2(0, i * 10, W, 10), Color(0.02, 0.006, 0.008, 0.86 * (1.0 - pow(i / 13.0, 2.0))))
-	txt(anton, DB.fmt(shown), Vector2(W / 2, 62), int(42 + 12 * hot), Color(0.98, 0.92, 0.84).lerp(Color(1, 0.55, 0.3), hot)); var st = g.stage(); var nx = "" if st >= g.ST.size() - 1 else "  %d more to %s" % [g.ST[st + 1] - g.total(), ["", "skin people alive", "rip out spines", "pluck people apart", "wring people dry", "turn people inside out", "lose your name"][st + 1]]
-	var ln = note if sheet == "" or int(t / 3.2) % 2 == 0 else sheet; txt(body, ln, Vector2(W / 2, 84), int(minf(16.0, 16.0 * (W - 132.0) / maxf(1.0, body.get_string_size(ln, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x))), Color(0.85, 0.74, 0.66)); txt(bold, g.SN[st] + "." + nx, Vector2(W / 2, 104), 16, Color(0.93, 0.42, 0.30))
+	txt(bold, "to spend", Vector2(W / 2, 80), 17, Color(0.94, 0.80, 0.68)); txt(anton, DB.fmt(shown), Vector2(W / 2, 60), int(42 + 12 * hot), Color(0.98, 0.92, 0.84).lerp(Color(1, 0.55, 0.3), hot)); var st = g.stage(); var nx = "" if st >= g.ST.size() - 1 else "  %d more to %s" % [g.ST[st + 1] - g.total(), ["", "skin people alive", "rip out spines", "pluck people apart", "wring people dry", "turn people inside out", "lose your name"][st + 1]]
+	txt(bold, g.SN[st] + "." + nx, Vector2(W / 2, 104), 18, Color(1.0, 0.50, 0.36))
 	var y = size.y - 268.0; var u = DB.U[sel]; var l = lv(sel); var full = l >= u.max
 	draw_rect(Rect2(0, y - 28, W, 300), Color(0.02, 0.006, 0.008, 0.82)); txt(anton, u.n + ("" if l == 0 else "  %d/%d" % [l, u.max]), Vector2(W / 2, y + 8), 27, col_bone)
-	wraptx(body, ("Now: " + DB.text(sel, l)) if l > 0 else "", Vector2(24, y + 34), W - 48, 17, Color(0.72, 0.62, 0.56)); wraptx(bold, "Fully grown" if full else DB.text(sel, l + 1), Vector2(24, y + (74 if l > 0 else 50)), W - 48, 19, Color(1.0, 0.90, 0.80))
-	var ok = not full and g.save.kg >= cost(sel); var q = rb(); draw_rect(q, Color(0.66, 0.07, 0.06).lerp(Color(1, 0.5, 0.3), hot) if ok else Color(0.13, 0.04, 0.04)); txt(anton, "Fully grown" if full else (("Grow for " if l > 0 else "Mutate for ") + DB.fmt(cost(sel))), q.get_center() + Vector2(0, 9), 23, Color.WHITE if ok else Color(0.58, 0.45, 0.42))
+	wraptx(body, ("Now: " + DB.text(sel, l)) if l > 0 else "", Vector2(24, y + 34), W - 48, 18, Color(0.94, 0.84, 0.74)); wraptx(bold, "Fully grown" if full else ("Next: " if l > 0 else "") + DB.text(sel, l + 1), Vector2(24, y + (74 if l > 0 else 50)), W - 48, 19, Color(1.0, 0.90, 0.80))
+	var ok = not full and g.save.kg >= cost(sel); var q = rb(); draw_rect(q, Color(0.66, 0.07, 0.06).lerp(Color(1, 0.5, 0.3), hot) if ok else Color(0.13, 0.04, 0.04)); txt(anton, "Fully grown" if full else (("Grow for " if l > 0 else "Mutate for ") + DB.fmt(cost(sel)) if ok else "Need %s more" % DB.fmt(cost(sel) - g.save.kg)), q.get_center() + Vector2(0, 9), 23, Color.WHITE if ok else Color(0.58, 0.45, 0.42))
 	q = rh(); var out = int(g.save.get("out", 0)); var lock = pv > out; var pay = false; var ink = Color(0.22, 0.02, 0.02)
 	draw_rect(q, (Color(0.90, 0.36, 0.10) if pay else Color(0.17, 0.05, 0.045)) if lock else col_bone); if lock and not pay: ink = Color(0.72, 0.50, 0.42)
 	if lock: txt(anton, Place.D[pv].n, q.get_center() + Vector2(0, -1), 23, ink); txt(bold, "Get to %s in %s to open" % [g.mt(g.GOAL[pv - 1]), Place.D[pv - 1].n.to_lower() if pv != 5 else Place.D[pv - 1].n.to_lower()], q.get_center() + Vector2(0, 21), 15, ink)

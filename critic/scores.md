@@ -28,3 +28,17 @@ One row per build, written by the gross critic (`.claude/agents/gross-critic.md`
 | 0.7.3 draft one, never shipped (blind; from here the camera sits further back and every photo is centred on the mound) | 66.33% | 62.00 | 69.00 | 66.00 | 72.00 | 77.00 | 64.00 | Make wounds anatomical, faces twice the size |
 | 0.7.3 draft two, never shipped (blind, average of two: 69.29 and 64.20) | 66.75% | 60.95 | 72.23 | 62.53 | 69.65 | 79.93 | 63.60 | Big faces in every scene with calm dark meat around them |
 | 0.7.3 draft three, never shipped (blind, average of two: 67.80 and 67.42) | 67.61% | 67.40 | 75.75 | 62.33 | 70.70 | 69.43 | 67.55 | Weld the faces in with torn stretched skin, they look like masks |
+| 0.7.3 draft four, never shipped (blind, average of two: 63.17 and 65.90) | 64.54% | | | | | | | |
+| 0.7.3 draft five, never shipped (blind, average of two: 76.57 and 67.33) | 71.95% | | | | | | | |
+| 0.7.3 draft six, never shipped (blind, average of two: 72.30 and 66.73) | 69.52% | | | | | | | |
+| 0.7.3 draft seven, never shipped (blind, average of two: 76.21 and 65.92) | 71.07% | | | | | | | |
+| 0.7.3 draft eighteen, never shipped (blind, average of two: 71.63 and 75.40; last one under the old rules) | 73.52% | | | | | | | |
+
+From here the rules are tougher and scores do not compare with anything above: half the rating is now two kills filmed in a full crowd with the text on screen, and a kill you have to search for cannot pass 60. Staging that changed during 0.7.3: life is held up while driving, infection films 66 frames, pop 110 frames, kill close-ups settle before the photo, and the burst strip infects someone nearby if nobody is infected yet.
+
+| Build | Rating | first_kills | torn_limbs | infection | pop | eruption | huge | Crush strip | Burst strip | UI | Top fix asked for |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.7.3 draft twenty-one, never shipped (blind, average of two: 52.05 and 51.58) | 51.82% | 66.40 | 64.00 | 69.60 | 64.50 | 67.80 | 52.45 | 46.00 | 41.00 | | Light the victim, dim everything else, keep the text away |
+| 0.7.3 draft twenty-two, never shipped (blind, average of two: 60.32 and 56.33) | 58.33% | 66.30 | 62.63 | 66.15 | 72.05 | 68.03 | 51.55 | 51.50 | 59.90 | | Fill in the missing stages of each kill |
+| 0.7.3 draft twenty-three, never shipped (blind, average of two: 62.48 and 55.21) | 58.85% | 65.85 | 71.65 | 63.55 | 69.00 | 72.00 | 50.75 | 58.85 | 52.60 | 61.40 | Show the burst itself |
+| 0.7.3 (blind, average of two: 59.91 and 56.83) | 58.37% | 63.80 | 71.45 | 68.50 | 66.20 | 63.55 | 48.05 | 54.35 | 60.95 | 66.79 | Show the moment of breaking in both kills, then rebuild huge |

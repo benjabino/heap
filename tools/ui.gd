@@ -13,8 +13,8 @@ func go(a): # a[1]: 0 the run, 1 what comes after it
 		g.save = {"kg": 0.0, "tot": 0.0, "lv": {"arms": 4, "hooks": 2, "bile": 2, "musk": 2, "gut": 2}, "runs": 9, "best": 0.0, "ate": 0, "out": 2, "at": 1}; g.pi = 1; g.start(); await run(260); await snap("crowd")
 		g.menu.show_menu(true); await snap("pause")
 	else:
-		g.save = {"kg": 90000.0, "tot": 0.0, "lv": {"arms": 4, "hooks": 2, "bile": 2, "musk": 2, "gut": 2}, "runs": 9, "best": 0.0, "ate": 0, "out": 2, "at": 1}; g.pi = 1; g.start(); await run(30); g.kills = 212; g.kg = 41000.0; g.finish(); root.scaling_3d_scale = 0.4; g.set_process(true); for q in 6: await process_frame
-		await snap("run over"); g.web.t = 3.0; g.web.pop.clear(); g.flash = 0.0; for q in 3: await process_frame
+		g.save = {"kg": 90000.0, "tot": 0.0, "lv": {"arms": 4, "hooks": 2, "bile": 2, "musk": 2, "gut": 2}, "runs": 9, "best": 0.0, "ate": 0, "out": 2, "at": 1}; g.pi = 1; g.start(); await run(30); g.kills = 212; g.kg = 41000.0; g.tall = 3.4; g.xp0 = {"head": -31, "arm": -64, "leg": -58, "torso": -12}; g.finish(); root.scaling_3d_scale = 0.4; g.set_process(true); for q in 6: await process_frame
+		g.web.t2 = 3.0; await process_frame; await snap("run over"); g.web.over = false; g.web.t = 3.0; g.web.show(); g.web.pop.clear(); g.flash = 0.0; for q in 3: await process_frame
 		await snap("upgrades"); g.web.sel = "bile"; for q in 2: await process_frame
 		await snap("upgrade picked")
 	o.save_png(a[0]); quit()
