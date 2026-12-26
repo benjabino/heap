@@ -478,7 +478,7 @@ func swallow(p: P):
 	fear(); if p.boss and R < 1.5 and p.st != HELD: shove(p); return
 	eat(p); var d = Vector3(p.x - pos.x, 0, p.z - pos.z); d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD; bump(d, 0.34); buzz(9)
 	var pinned = not fast and (p.st < LIVE or p.st == HELD) and not p.boss and p.cut == 0.0 and p.mask & TORSO and vel.length() > 1.2 and ngr < 7 - thrift # however thick the crowd is, somebody is always being ground up where you can see it
-	if pinned and ((staro == null and scd <= 0.0 and p.z > pos.z - R * 0.2) or (mad <= 0 and (ngr < 2 or randf() < 0.35))):
+	if pinned and ((staro == null and scd <= 0.0 and p.mask & 63 == 63 and p.me < 0.45 and p.z > pos.z - R * 0.2) or (mad <= 0 and (ngr < 2 or randf() < 0.35))):
 		hero -= 1.0; if p.st == HELD: p.x = pos.x + d.x * (R + 0.4); p.z = pos.z + d.z * (R + 0.4); p.y = 0.0
 		grind(p, d); return
 	if wcd <= 0.0 and p.st < LIVE and not p.boss and p.mask & 13 == 13: # halfway in, and still alive
@@ -1067,11 +1067,12 @@ func crowd(dt: float):
 	ps.resize(w)
 func grind(p: P, d: Vector3): # pinned by the feet under your edge, face up, and you keep coming
 	ngr += 1; var vd_ = vel.normalized(); var o = (d + vd_ * 0.9).normalized(); if staro == null and scd <= 0.0: o = (o * 0.6 + Vector3(0.35 * signf(d.x), 0, 1.0)).normalized()
-	var g = chunk(p, p.mask, 0, Vector3(p.x, 0.15, p.z), Vector3.ZERO, 0.0); g.on = true; g.mush = 0.0; g.gd = o; g.cy = 0.92; g.me = p.me; g.b = Basis(o.cross(Vector3.UP).normalized(), o, Vector3.UP).orthonormalized(); p.st = DEAD; star(g, g.p); sfx.play("crunch", 1, 0.8); if randf() < 0.6: sfx.play("scream", -3)
+	var g = chunk(p, p.mask, 0, Vector3(p.x, 0.15, p.z), Vector3.ZERO, 0.0); g.on = true; g.mush = 0.0; g.gd = o; g.cy = 0.92; g.me = p.me; g.b = Basis(o.cross(Vector3.UP).normalized(), o, Vector3.UP).orthonormalized(); p.st = DEAD; if p.mask & 63 == 63 and p.me < 0.45: if star(g, g.p): g.me = 0.26
+	sfx.play("crunch", 1, 0.8); if randf() < 0.6: sfx.play("scream", -3)
 func grinding(g: Gib, dt: float):
-	var was = g.mush; var hard = 0.42 if (g.mush > 0.20 and g.mush < 0.27) or (g.mush > 0.42 and g.mush < 0.49) or (g.mush > 0.60 and g.mush < 0.66) else 1.35; g.mush = minf(1.0, g.mush + dt * hard); var k = g.mush # hips, ribs and skull hold for a moment. then they do not
-	if k < 0.80: var ln = 0.92 * g.sc; g.p = Vector3(pos.x, 0.15, pos.z) + g.gd * (R * 0.80 + ln * (1.0 - 1.15 * k)); g.p.x = clampf(g.p.x, -HX, HX); g.p.z = clampf(g.p.z, ZB, HZ); if randf() < dt * 30: splat(g.p.x, g.p.z, randf_range(0.9, 1.5), 4 + randi() % 4)
-	var fr = g.p + g.gd * (k * 2.35 - 0.92) * g.sc; var sd = Vector3(g.gd.z, 0, -g.gd.x)
+	var was = g.mush; var hard = (0.60 if g == staro else 1.0) * (0.42 if (g.mush > 0.20 and g.mush < 0.27) or (g.mush > 0.42 and g.mush < 0.49) or (g.mush > 0.60 and g.mush < 0.66) else 1.35); g.mush = minf(1.0, g.mush + dt * hard); var k = g.mush # hips, ribs and skull hold for a moment. then they do not
+	if k < 0.80: var ln = 0.92 * g.sc * gsz() * grow(g); g.p = Vector3(pos.x, 0.15, pos.z) + g.gd * (R * (0.95 if g == staro else 0.80) + ln * (1.0 - (0.75 if g == staro else 1.15) * k)); g.p.x = clampf(g.p.x, -HX, HX); g.p.z = clampf(g.p.z, ZB, HZ); if randf() < dt * 30: splat(g.p.x, g.p.z, randf_range(0.9, 1.5), 4 + randi() % 4)
+	var fr = g.p + g.gd * (k * 2.35 - 0.92) * g.sc * gsz() * grow(g); var sd = Vector3(g.gd.z, 0, -g.gd.x)
 	if g.step == 0 and k > 0.16: g.step = 1; sfx.play("crunch", 3, 0.75); for s in [-1, 1]: spray(fr, 12, 1.4, sd * s * 3.4 + Vector3(0, 0.8, 0), 1.0)
 	elif g.step == 1 and k > 0.38: g.step = 2; sfx.play("mash", 2, 0.8); for s in [-1, 1]: spray(fr, 16, 1.6, sd * s * 4.2 + Vector3(0, 1.0, 0), 1.2); spill(fr + Vector3(0, 0.2, 0), sd * s * randf_range(1.6, 2.8) + g.gd * 1.2 + Vector3(0, 1.4, 0), 1 if s > 0 else 2, 1.0)
 	elif g.step == 2 and k > 0.54: g.step = 3; sfx.play("crunch", 4, 0.62); splat(fr.x, fr.z, 2.0, randi() % 4); if randf() < 0.6: spill(fr + Vector3(0, 0.2, 0), g.gd * 1.6 + Vector3(0, 1.6, 0), 0, 1.0)
@@ -1084,7 +1085,7 @@ var staro = null; var starl := 0.0; var stark := 0.0; var scd := 0.0; var starp 
 func star(o, at: Vector3) -> bool: # bigger, lit, with room round it. never two at once, and always on the side you can see
 	if staro != null or scd > 0.0 or fast or thrift >= 3 or mode != "run" or at.z < pos.z - R * 0.4 or Vector2(at.x - pos.x, at.z - pos.z).length() > R + 5.0 or absf(at.x - pos.x) > R * 1.9 + 0.9: return false
 	staro = o; starc = not o is P; starl = 2.4; starp = at; starw = pos; starx = 1.0 if at.x > pos.x else -1.0; scd = maxf(1.1, 2.6 - 0.25 * stg); sfx.play("scream", 3, 0.8); return true
-func grow(o) -> float: return 1.0 + (0.70 + 0.07 * stg) * smoothstep(0.0, 1.0, stark) if o == staro and o != null else 1.0
+func grow(o) -> float: return 1.0 + clampf((R - 0.5) * 0.85, 0.18, 0.95) * smoothstep(0.0, 1.0, stark) if o == staro and o != null else 1.0
 func starlight(dt: float):
 	if staro == null: scd -= dt; stark = maxf(0.0, stark - dt * 3.5); return
 	starl -= dt; stark = minf(1.0, stark + dt * 6.0); var gone = staro.st == DEAD if staro is P else (staro.dead or staro.mush >= 1.0)
