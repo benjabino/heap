@@ -39,6 +39,6 @@ void fragment() {
 		if (telk[i].y > 0.0) { vec2 tv = w - tele[i].zw; float dd = length(tv) / telk[i].y; float vn = smoothstep(0.075, 0.0, abs(texture(fleshh, w * 0.55 + 0.3).r - 0.47)); float edge = dd + (n2 - 0.5) * 0.10; em += vec3(0.75, 0.012, 0.010) * (step(edge, 1.0) * (0.05 + (0.10 + 1.15 * vn) * step(edge, k)) + 0.85 * smoothstep(0.17, 0.0, abs(edge + (n - 0.5) * 0.22 - 1.0)) * (0.25 + 0.75 * max(vn, smoothstep(0.42, 0.58, n2)))) * hot; c = mix(c, vec3(0.05, 0.002, 0.003), step(edge, max(k, 0.0)) * 0.72); }
 		else { vec2 o = w - tele[i].xy; float f = dot(o, tele[i].zw); float sd = abs(o.x * tele[i].w - o.y * tele[i].z); float vn = smoothstep(0.075, 0.0, abs(texture(fleshh, w * 0.55 + 0.3).r - 0.47)); float rg = sd / tw + (n - 0.5) * 0.55 + (n2 - 0.5) * 0.35; float on = smoothstep(0.2, 1.2, f) * smoothstep(15.0, 11.5, f + (n2 - 0.5) * 3.0); float got = step(f + (n - 0.5) * 1.6, 15.0 * k); em += vec3(0.75, 0.012, 0.010) * on * smoothstep(1.06, 0.92, rg) * (0.06 + (0.12 + 1.10 * vn) * got + 0.55 * vn * smoothstep(0.55, 1.0, rg)) * hot; c = mix(c, vec3(0.05, 0.002, 0.003), on * smoothstep(1.06, 0.92, rg) * got * 0.70); } }
 	EMISSION = em + em0;
-	c *= 1.0 + star.w * mix(0.75, -0.58, smoothstep(star.z * 0.8, star.z * 1.9, length(w - star.xy) + (n - 0.5) * 0.6));
+	c *= 1.0 + star.w * mix(1.30, -0.38, smoothstep(star.z * 0.8, star.z * 1.9, length(w - star.xy) + (n - 0.5) * 0.6));
 	ALBEDO = c; ROUGHNESS = mix(max(0.62, texture(ro, w * sc).r), 0.17 + 0.22 * n, wet); SPECULAR = mix(0.35, 0.20, wet);
 }

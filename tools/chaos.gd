@@ -11,13 +11,14 @@ func go(a):
 	for k in [0 if a[1] == "crush" else 1 if a[1] == "burst" else 2]:
 		var m = 0
 		while m < 60 * 9 and Time.get_ticks_msec() - T0 < 45000:
+			if a[1] == "crush": g.starc = false; g.scd = maxf(g.scd, -2.9) # wait for its turn
 			step(m, true); m += 1; if m % 20 == 0: await process_frame
 			if g.staro != null and g.stark > 0.5 and ("crush" if "mush" in g.staro else "burst" if g.staro.st == 9 else "torn") == a[1]: break
 		print("CHAOS kill ", k, " star ", g.staro, " people ", g.ps.size(), " R ", g.R, " after ", m)
 		for q in 5:
 			root.scaling_3d_scale = 0.9; pass
 			var sp = g.cam.unproject_position(g.starp + Vector3(0, 0.8, 0)); print("CHAOS at ", (sp / Vector2(300, 650)).snapped(Vector2(0.01, 0.01)), " light ", snappedf(g.stark, 0.01), " state ", (g.staro.mush if "mush" in g.staro else [g.staro.st, snappedf(g.staro.t, 0.01)]) if g.staro != null else "over", " off ", (g.starp - g.pos).snapped(Vector3(0.1, 0.1, 0.1)), " R ", snappedf(g.R, 0.1)); g.hud.queue_redraw(); await process_frame; await RenderingServer.frame_post_draw; var im = root.get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(300, 650, Image.INTERPOLATE_LANCZOS); out.blit_rect(im, Rect2i(0, 0, 300, 650), Vector2i(q * 300, 0)); root.scaling_3d_scale = 0.1
-			for z in [18, 28, 13][k]: step(z, z % 6 == 0)
+			for z in [26, 36, 13][k]: step(z, z % 6 == 0)
 			print("CHAOS shot ", q, " ms ", Time.get_ticks_msec() - T0)
 	out.save_png(a[2]); print("film chaos"); quit()
 func step(m: int, dr: bool): # exactly what the phone runs, freeze frames and camera included
