@@ -61,7 +61,7 @@ func people(): # only the crowd this place needs is ever in memory
 	for o in pin: o.queue_free()
 	for o in lmm: if o: o.get_meta("node").queue_free()
 	jt.clear(); hi_.clear(); lo_.clear(); lmm.clear(); lbuf.clear(); lom = false
-	pmats.clear(); pin.clear(); pinm.clear(); pm.clear(); pbuf.clear(); var d = Place.D[pi]; CH = d.cast.duplicate(); CH.append(d.boss); mugs = range(CH.size() - 1).filter(func(q): return not CH[q] in ["worker", "chef", "cop", "soldier"]); pcnt.resize(CH.size()); lcnt.resize(CH.size() * 5); stride_r.clear(); stride_w.clear()
+	pmats.clear(); pin.clear(); pinm.clear(); pm.clear(); pbuf.clear(); var d = Place.D[pi]; CH = d.cast.duplicate(); CH.append(d.boss); mugs = range(CH.size() - 1).filter(func(q): return not CH[q] in ["worker", "chef", "cop", "soldier", "vest"]); pcnt.resize(CH.size()); lcnt.resize(CH.size() * 5); stride_r.clear(); stride_w.clear()
 	for c in CH:
 		stride_r.append(RUN[c]); stride_w.append(WALK[c])
 		var s = ShaderMaterial.new(); pmats.append(s); s.shader = load("res://src/people.gdshader"); s.set_shader_parameter("tp", load("res://people/%s_pos.res" % c)); s.set_shader_parameter("tn", load("res://people/%s_nor.res" % c)); s.set_shader_parameter("alb", load("res://people/%s.png" % c)); s.set_shader_parameter("nmap", load("res://people/%s_n.png" % c)); s.set_shader_parameter("flesh", load("res://tex/flesh.png"));  s.set_shader_parameter("fleshn", load("res://tex/flesh_n.png")); s.set_shader_parameter("fleshh", load("res://tex/flesh_h.png")); s.set_shader_parameter("rest_row", NR); var by = bodies[c]; jt.append(by.j); s.set_shader_parameter("lay", by.lay); if c == "hoodie": s.set_shader_parameter("eyc", Vector2(-0.103, 0.715))
@@ -1070,7 +1070,7 @@ func grind(p: P, d: Vector3): # pinned by the feet under your edge, face up, and
 	var g = chunk(p, p.mask, 0, Vector3(p.x, 0.15, p.z), Vector3.ZERO, 0.0); g.on = true; g.mush = 0.0; g.gd = o; g.cy = 0.92; g.me = p.me; g.b = Basis(o.cross(Vector3.UP).normalized(), o, Vector3.UP).orthonormalized(); p.st = DEAD; if p.mask & 63 == 63 and p.me < 0.45: star(g, g.p)
 	sfx.play("crunch", 1, 0.8); if randf() < 0.6: sfx.play("scream", -3)
 func grinding(g: Gib, dt: float):
-	var was = g.mush; var hard = (0.60 if g == staro and g.mush > 0.10 else 0.17 if g == staro else 1.0) * (0.42 if (g.mush > 0.20 and g.mush < 0.27) or (g.mush > 0.42 and g.mush < 0.49) or (g.mush > 0.60 and g.mush < 0.66) else 1.35); g.mush = minf(1.0, g.mush + dt * hard); var k = g.mush # hips, ribs and skull hold for a moment. then they do not
+	var was = g.mush; var hard = ((0.62 if g.mush < 0.24 or g.mush > 0.64 else 0.36) if g == staro and g.mush > 0.10 else 0.17 if g == staro else 1.0) * (0.42 if (g.mush > 0.20 and g.mush < 0.27) or (g.mush > 0.42 and g.mush < 0.49) or (g.mush > 0.60 and g.mush < 0.66) else 1.35); g.mush = minf(1.0, g.mush + dt * hard); var k = g.mush # hips, ribs and skull hold for a moment. then they do not
 	if k < 0.80: var ln = 0.92 * g.sc * gsz() * grow(g); g.p = Vector3(pos.x, 0.15, pos.z) + g.gd * (R * (0.95 if g == staro else 0.80) + ln * (1.0 - (0.75 if g == staro else 1.15) * k)); g.p.x = clampf(g.p.x, -HX, HX); g.p.z = clampf(g.p.z, ZB, HZ); if randf() < dt * 30: splat(g.p.x, g.p.z, randf_range(0.9, 1.5), 4 + randi() % 4)
 	var fr = g.p + g.gd * (k * 2.35 - 0.92) * g.sc * gsz() * grow(g); var sd = Vector3(g.gd.z, 0, -g.gd.x)
 	if g.step == 0 and k > 0.16: g.step = 1; sfx.play("crunch", 3, 0.75); for s in [-1, 1]: spray(fr, 12, 1.4, sd * s * 3.4 + Vector3(0, 0.8, 0), 1.0)
@@ -1085,10 +1085,10 @@ var staro = null; var starl := 0.0; var stark := 0.0; var scd := 0.0; var starp 
 func star(o, at: Vector3) -> bool: # bigger, lit, with room round it. never two at once, and always on the side you can see
 	if staro != null or scd > 0.0 or fast or thrift >= 3 or mode != "run" or at.z < pos.z - R * 0.4 or Vector2(at.x - pos.x, at.z - pos.z).length() > R + 5.0 or absf(at.x - pos.x) > R * 1.9 + 0.9: return false
 	if o is P and (o.mask & 15 != 15 or o.me > 0.35 or not (starc or scd < -3.0)): return false # crushed and torn take turns
-	staro = o; starc = not o is P; starl = 3.4; o.me = 0.0
+	staro = o; starc = not o is P; starl = 4.2; o.me = 0.0
 	if o is P: o.bl = 0.0 # you have to see who it is first
 	starp = at; starw = pos; starx = 1.0 if at.x > pos.x else -1.0; scd = maxf(1.1, 2.6 - 0.25 * stg); sfx.play("scream", 3, 0.8); return true
-func grow(o) -> float: return 1.0 + clampf((R - 0.5) * 1.0, 0.25, 1.15) * smoothstep(0.0, 1.0, stark) if o == staro and o != null else 1.0
+func grow(o) -> float: return lerpf(1.0, (1.0 + clampf((R - 0.5) * 1.0, 0.25, 1.15)) * maxf(1.0, 0.9 / maxf(0.2, o.sc)), smoothstep(0.0, 1.0, stark)) if o == staro and o != null else 1.0
 func starlight(dt: float):
 	if staro == null: scd -= dt; stark = maxf(0.0, stark - dt * 3.5); return
 	starl -= dt; stark = minf(1.0, stark + dt * 6.0); var gone = staro.st == DEAD if staro is P else (staro.dead or staro.mush >= 1.0)
@@ -1103,7 +1103,8 @@ func starlight(dt: float):
 	if starl <= 0.0: staro = null; return
 	for p in ps: # they get out of its way
 		if p.st > FEAR or p == staro: continue
-		var ex = p.x - starp.x; var ez = p.z - starp.z; var l = sqrt(ex * ex + ez * ez) + 0.001; if l < 2.7: var u = (2.7 - l) * 5.0 * dt / l; p.x = clampf(p.x + ex * u, -HX + 0.4, HX - 0.4); p.z = clampf(p.z + ez * u, ZB, HZ - 0.4)
+		var ex = p.x - starp.x; var ez = p.z - starp.z; if ez > 0.0: ez *= 0.55; ex += 0.3 * signf(ex + 0.01) # wider on the side you look from
+		var l = sqrt(ex * ex + ez * ez) + 0.001; if l < 2.9: var u = minf(1.0, (2.9 - l) * 9.0 * dt) / l; p.x = clampf(p.x + ex * u, -HX + 0.4, HX - 0.4); p.z = clampf(p.z + ez * u, ZB, HZ - 0.4)
 func flesh(dt: float): # everything that used to be a person
 	starlight(dt); ngr = 0; for g in gibs: if g.mush >= 0.0 and g.mush < 0.68 and not g.dead: ngr += 1
 	for g in gibs:
@@ -1233,7 +1234,7 @@ func faces(vw: Vector3, wd: Vector3): # the few faces that matter get the best p
 		var y = 1.0 - (i * 2 + 1) / float(nf); var w = sqrt(1.0 - y * y); var d = Q * Vector3(sin(i * 2.39996 + 2.1) * w, y, cos(i * 2.39996 + 2.1) * w); var see = d.dot(vw)
 		if fdir.size() >= most: return
 		if see > 0.34 and d.dot(wd) < 0.70 and not clear_of(d, 0.52): fdir.append([i, d, smoothstep(0.34, 0.50, see)])
-func fsize(i: int, big: float) -> float: return lerpf((minf(1.5, Rv * 3.0) + Rv * 4.6 + maxf(0.0, Rv - 1.8) * 1.2) * (0.84 + 0.30 * fmod(i * 0.618, 1.0)), Rv * (4.9 if fdir.size() and fdir[0][0] == i else 2.3 + 1.1 * fmod(i * 0.618, 1.0)), big) # one great face when you are small, a crowd of them when you are huge
+func fsize(i: int, big: float) -> float: return lerpf((minf(1.5, Rv * 3.0) + Rv * 4.6 + maxf(0.0, Rv - 1.8) * 1.2) * (0.84 + 0.30 * fmod(i * 0.618, 1.0)), Rv * (6.6 if fdir.size() and fdir[0][0] == i else 3.0 + 1.2 * fmod(i * 0.618, 1.0)), big) # one great face when you are small, a crowd of them when you are huge
 func clear_of(d: Vector3, near: float) -> bool: # true when a face is already there
 	if Rv >= 1.7: near = 1.0 - (1.0 - near) * 0.62
 	for q in fdir: if d.dot(q[1]) > near: return true
@@ -1383,7 +1384,7 @@ func draw_world(dt: float):
 			tors += 1; var pull = smoothstep(-0.35, -0.12, se) * (1.0 - smoothstep(0.50, 0.66, se)); var hs = lerpf(0.78 + Rv * 0.66 + maxf(0.0, Rv - 1.8) * 0.35, Rv * 0.66, big) * (0.92 + 0.16 * fmod(i * 0.618, 1.0)) * (1.0 + 0.03 * sin(t * 7.0 + i)); var up = (d - vw * d.dot(vw) * 0.90 + Vector3(sin(t * 3.1 + i * 2), 0, cos(t * 2.7 + i)) * 0.26).normalized(); var fz = cp - (c + d * Rv); fz = (fz - up * fz.dot(up)).normalized(); var hb = Basis(up.cross(fz), up, fz); var fr = fposmod(t * 17.0 + i * 5.0, NF); var fi = floorf(fr)
 			put(i % (CH.size() - 1), hb.scaled_local(Vector3.ONE * hs), c + d * Rv * 0.92 - hb.y * (0.98 + 0.55 * (1.0 - pull)) * hs, NR + ND + fi, NR + ND + fmod(fi + 1, NF), fr - fi, 0.90, 0.36 + 0.08 * (i % 3), 0.07 + 0.12 * float(i % 4 == 3), 0, TORSO | HEAD | (AL if i % 4 else 0) | (AR if i % 5 else 0)); if ncol < 40: var cs = 0.160 * hs; setm("collar", ncol, upto((d * 0.75 + hb.y.normalized() * 0.5).normalized(), i * 1.0).scaled_local(Vector3(cs, cs * (0.6 + 0.7 * pull), cs)), c + d * Rv * 0.94); ncol += 1
 		if ending <= 0 and not den and CH.size() > 1: # and their faces, which it kept, and grew
-			var vw = (cp - c).normalized(); var bare = []; for q in CH.size() - 1: if not CH[q] in ["worker", "chef", "cop", "soldier"]: bare.append(q)
+			var vw = (cp - c).normalized(); var bare = []; for q in CH.size() - 1: if not CH[q] in ["worker", "chef", "cop", "soldier", "vest"]: bare.append(q)
 			for fq in (fdir if bare.size() else []):
 				var i: int = fq[0]; var d: Vector3 = fq[1]
 				var k: int = bare[(i + i / bare.size()) % bare.size()]; var by = bodies[CH[k]]; var ns: Vector3 = by.nose; var fb: Basis = by.face
@@ -1437,7 +1438,7 @@ func draw_world(dt: float):
 	if den:
 		cam.position = Vector3(0, 7.6, 14.2 - 1.1 * birth) + Vector3(sin(tt * 61.0), sin(tt * 53.0), 0) * shake * 0.12; cam.look_at(Vector3(0, web.look_y(), 3), Vector3.UP); key.position = Vector3(-4, 8, 8); key.look_at(Vector3(0, 0.8, 3), Vector3.UP); return
 	lead = lead.lerp(vel * 0.22, 1.0 - exp(-2.6 * dt)); var k = 1.0 - exp(-9.0 * dt); punch = maxf(0.0, punch - dt); pcd -= dt; var lean = (pat - pos) * 0.5; lean.x = clampf(lean.x, -cdist * 0.05, cdist * 0.05); lean.z = clampf(lean.z, -cdist * 0.14, cdist * 0.14); look = look.lerp((pos + lean if punch > 0.0 else pos + lead) + Vector3(0, 0, (0.7 + R * 0.5) * stark), k); if burst_t > 0.0: burst_t -= dt; if burst_t <= 0.0: cdist += 2.0 + R * 0.8 # right up in it, then all the way out
-	cdist = lerpf(cdist, (far_off(R) + (0.8 if mad > 0 else 0.0)) * (0.92 if burst_t > 0.0 else (0.95 if punch > 0.0 else 1.0)), 1.0 - exp((-7.0 if burst_t > 0.0 or punch > 0.0 else -2.2 if cdist < far_off(R) else -1.5) * dt)); var D = cdist - minf(kick * 0.6, cdist * 0.05); var sk = shake * shake * 0.55; var j = Vector3(sin(tt * 61.0) + sin(tt * 37.0 + 1.0), sin(tt * 53.0 + 2.0) + sin(tt * 41.0), 0) * sk; cam.position = Vector3(look.x, D * 0.78, look.z + D * 0.63) + j; cam.look_at(Vector3(look.x, R * 0.55, look.z - 0.4) + j * 0.5, Vector3.UP); var far = maxf(0.0, R - 1.0); key.spot_range = 36.0 + far * 9.0; key.spot_angle = minf(56.0, 38.0 + far * 5.0); key.light_energy = Place.D[pi].key[1] * 0.86 * (1.0 + 2.0 * far); env.fog_density = lerpf(0.012 / (1.0 + 0.9 * far), 0.0105, big); env.fog_light_color = Place.D[pi].fog.lerp(Color(0.085, 0.110, 0.150), big * 0.85); env.ambient_light_energy = Place.D[pi].amb * 2.1 * (1.0 + 1.5 * minf(far, 2.0)); key.position = pos + Vector3(-5.5 - far, 13 + R + far, 4.5 + far); key.look_at(pos, Vector3(0, 0, -1))
+	cdist = lerpf(cdist, (far_off(R) + (0.8 if mad > 0 else 0.0)) * (0.92 if burst_t > 0.0 else 1.0 + 0.12 * stark), 1.0 - exp((-7.0 if burst_t > 0.0 or punch > 0.0 else -2.2 if cdist < far_off(R) else -1.5) * dt)); var D = cdist - minf(kick * 0.6, cdist * 0.05); var sk = shake * shake * 0.55; var j = Vector3(sin(tt * 61.0) + sin(tt * 37.0 + 1.0), sin(tt * 53.0 + 2.0) + sin(tt * 41.0), 0) * sk; cam.position = Vector3(look.x, D * 0.78, look.z + D * 0.63) + j; cam.look_at(Vector3(look.x, R * 0.55, look.z - 0.4) + j * 0.5, Vector3.UP); var far = maxf(0.0, R - 1.0); key.spot_range = 36.0 + far * 9.0; key.spot_angle = minf(56.0, 38.0 + far * 5.0); key.light_energy = Place.D[pi].key[1] * 0.86 * (1.0 + 2.0 * far); env.fog_density = lerpf(0.012 / (1.0 + 0.9 * far), 0.0105, big); env.fog_light_color = Place.D[pi].fog.lerp(Color(0.085, 0.110, 0.150), big * 0.85); env.ambient_light_energy = Place.D[pi].amb * 2.1 * (1.0 + 1.5 * minf(far, 2.0)); key.position = pos + Vector3(-5.5 - far, 13 + R + far, 4.5 + far); key.look_at(pos, Vector3(0, 0, -1))
 func overlay(W: float, H: float): # what lands on the glass
 	for l in lens:
 		l[3] -= get_process_delta_time(); l[1] += get_process_delta_time() * l[2] * 0.10; var k: int = l[4]; hud.draw_texture_rect_region(stamps, Rect2(l[0] * W - l[2] * 0.5, l[1] - l[2] * 0.5, l[2], l[2]), Rect2((k % 4) * 256 + 4, (k / 4) * 256 + 4, 246, 246), Color(0.34, 0.004, 0.01, clampf(l[3], 0, 1) * 0.8))
@@ -1455,7 +1456,7 @@ func draw_hud():
 	if gi < want.size(): # the next thing you want, filling up as you eat
 		var nx = want[gi]; var had = gsum; var u = clampf((save.kg + kg - had) / nx[0], 0, 1); nbar = lerpf(nbar, u, 0.2) if absf(nbar - u) < 0.6 else u; var by = top + 97; hud.draw_rect(Rect2(16, by, W * 0.42, 5), Color(0.10, 0.03, 0.02, 0.85)); hud.draw_rect(Rect2(16, by, W * 0.42 * nbar, 5), Color(1.0, 0.66, 0.22).lerp(Color.WHITE, rdy + (0.35 + 0.35 * sin(tt * 10) if nbar > 0.85 else 0.0))); tx(bold, "Next: " + gname(nx[1]), Vector2(16, by + 20), 14 + int(5 * rdy), Color(1.0, 0.82, 0.55), 0)
 	if mult() > 1.05 and mode == "run": tx(anton, "x%.1f" % mult(), Vector2(W - 16, top + 86), 17 + mini(9, int(mult())), Color(1, 0.75, 0.35) if mad <= 0 else Color(1, 0.45, 0.25), 2)
-	if mode == "run" and (dep >= 0.15 or ldt > 0.0): # how sick this is getting
+	if mode == "run" and (dep >= 0.15 or ldt > 0.0) and stark < 0.4: # how sick this is getting
 		var rk = int(dep); var hot = rk / 5.0; var rc = Color(0.93, 0.70, 0.50).lerp(Color(1.0, 0.16, 0.10), hot); var jx = sin(tt * 47.0) * hot * 2.5; if rk > 0: tx(anton, RK[rk], Vector2(16 + jx, top + 144 + cos(tt * 39.0) * hot * 2.0), 23 + 2 * rk, rc, 0)
 		hud.draw_rect(Rect2(16, top + 151, 104, 6), Color(0.10, 0.02, 0.02, 0.85)); hud.draw_rect(Rect2(16, top + 151, 104 * fmod(dep, 1.0), 6), rc); if ldt > 0.0: tx(bold, ldeed.capitalize(), Vector2(16, top + 173), 14 + int(3 * ldt), Color(1, 0.88, 0.78, clampf(ldt * 3.0, 0, 1)), 0)
 	hf = 1.0 - 0.92 * stark; var n = maxi(combo, chain); if n > 4: var s = 36 + mini(20, n / 5); s = int(minf(s, s * 96.0 / maxf(1.0, anton.get_string_size(str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x))); tx(anton, str(n), Vector2(W / 2, top + 132 + (s - 36) * 0.5), int(s * (1.0 + 0.16 * maxf(0, comt - 1.2) * 5)), Color(1, 0.92, 0.80) if chain < 5 else Color(0.90, 0.95, 0.38), 1)
@@ -1464,7 +1465,7 @@ func draw_hud():
 	pops = pops.filter(func(p): return p[1] > 0); hf = 1.0
 	collection(W, top)
 	var fy = top + 172.0 # small running tally, top right
-	for f in feed:
+	for f in (feed if stark < 0.4 else []):
 		f[1] -= get_process_delta_time(); f[2] = maxf(0.0, f[2] - get_process_delta_time() * 5.0); var a = clampf(f[1] * 2.0, 0, 1); var cn = float(save.xp.get(f[0], 0)); var l = xl(cn); var n0 = 12.0 * (pow(1.7, l) - 1.0); var n1 = 12.0 * (pow(1.7, l + 1) - 1.0)
 		tx(bold, "%s  %d" % [WHO.get(f[0], f[0].capitalize()), int(cn)], Vector2(W - 16, fy), 13 + int(3 * f[2]), Color(1, 0.92, 0.82, a), 2); hud.draw_rect(Rect2(W - 86, fy + 4, 70, 3), Color(0.12, 0.03, 0.03, 0.8 * a)); hud.draw_rect(Rect2(W - 86, fy + 4, 70 * clampf((cn - n0) / (n1 - n0), 0, 1), 3), Color(1.0, 0.66, 0.22, a).lerp(Color(1, 1, 1, a), f[2])); fy += 22.0
 	feed = feed.filter(func(f): return f[1] > 0)
