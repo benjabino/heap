@@ -914,7 +914,7 @@ func torture(p: P, k: float, c: Vector3, ax: Vector3, dt: float): # what happens
 func finisher(p: P, c: Vector3, ax: Vector3):
 	shake = maxf(shake, 0.3); match p.fin:
 		1: # the skin goes one way, the person goes the other
-			var sk = chunk(p, 63, 0, c, ax * 5.0 + Vector3(0, 3.0, 0), 0.0); sk.flat = 0.16; sk.cy = 0.95; sk.me = 0.12; var q = chunk(p, 63, 0, c, -ax * 2.4 + Vector3(0, 1.6, 0), 1.05); q.cy = 0.95; for i in 3: rope(sk, q, 0.03, 2.2)
+			var sk = chunk(p, 63, 0, c, ax * 5.0 + Vector3(0, 3.0, 0), 0.0); sk.flat = 0.16; sk.cy = 0.95; sk.me = 0.12; var q = chunk(p, 63, 0, c, -ax * 2.4 + Vector3(0, 1.6, 0), 0.98); q.cy = 0.95; for i in 3: rope(sk, q, 0.03, 2.2)
 			spray(c, 60, 3.4); splat(c.x, c.z, 2.6, 4 + randi() % 4)
 		2: # head and spine in one pull
 			var hd = chunk(p, HEAD, 0, c + ax * 0.7, ax * 5.5 + Vector3(0, 4.2, 0), 0.25); var bd = chunk(p, p.mask & ~HEAD, 0, c - ax * 0.2, -ax * 1.6 + Vector3(0, 1.2, 0), 0.3); bd.cy = 0.95; rope(hd, bd, 0.075, 1.5); rope(hd, bd, 0.03, 2.4)

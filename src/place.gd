@@ -51,7 +51,7 @@ func kit(k: String, v: int) -> ArrayMesh:
 		"rack":
 			rbox(a, Vector3(1.0, 1.9, 0.75), 0.04, T.call(0, 0.95, 0), black * 1.6); for j in 7: rbox(g, Vector3(0.85, 0.03, 0.01), 0.003, T.call(0, 0.35 + j * 0.22, 0.38), glows[(j + v) % 2 + 1] * 0.9); rbox(a, Vector3(0.9, 0.05, 0.6), 0.02, T.call(0, 1.91, 0), steel * 0.6)
 		"car", "taxi", "police":
-			var c = [Color(0.16, 0.012, 0.014), Color(0.025, 0.045, 0.10), Color(0.21, 0.215, 0.22), Color(0.025, 0.028, 0.03), Color(0.045, 0.085, 0.07)][v % 5]; if k == "taxi": c = Color(0.36, 0.215, 0.015)
+			var c = [Color(0.16, 0.012, 0.014), Color(0.025, 0.045, 0.10), Color(0.21, 0.215, 0.22), Color(0.085, 0.088, 0.092), Color(0.045, 0.085, 0.07)][v % 5]; if k == "taxi": c = Color(0.36, 0.215, 0.015)
 			if k == "police": c = Color(0.27, 0.28, 0.29)
 			rbox(a, Vector3(1.84, 0.62, 4.4), 0.24, T.call(0, 0.62, 0), c); rbox(a, Vector3(1.78, 0.2, 1.35), 0.09, T.call(0, 0.94, 1.42, 0, 0.07), c); rbox(a, Vector3(1.56, 0.58, 2.2), 0.26, T.call(0, 1.17, -0.32), Color(0.012, 0.016, 0.02)); rbox(a, Vector3(1.34, 0.10, 1.35), 0.05, T.call(0, 1.45, -0.36), c if k != "police" else black); rbox(a, Vector3(1.9, 0.22, 0.24), 0.08, T.call(0, 0.42, 2.14), black); rbox(a, Vector3(1.9, 0.22, 0.24), 0.08, T.call(0, 0.42, -2.14), black)
 			if k == "police": rbox(a, Vector3(1.86, 0.4, 1.7), 0.1, T.call(0, 0.66, -0.3), black)
