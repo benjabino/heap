@@ -888,7 +888,7 @@ func reach(dt: float):
 			if stg >= 1 and p.me < 0.16 * stg: p.me = minf(0.16 * stg, p.me + dt * 2.6)
 			if p.st == TUG:
 				if a.m == 3:
-					p.t += dt; var k = clampf(p.t / [0.42, 0.50, 0.50, 0.56, 0.58, 0.55][p.fin], 0, 1); var g = pos + -d * (R + 0.85); p.x = lerpf(p.x, g.x, 1.0 - exp(-12 * dt)); p.z = lerpf(p.z, g.z, 1.0 - exp(-12 * dt)); p.y = lerpf(p.y, R * 0.9 + 0.75, 1.0 - exp(-11 * dt)); p.px = 1.0 + 0.34 * k * k; var ax = Vector3(-d.z, 0, d.x); p.d = ax; var hl = 0.82 * p.sc * p.px; var c = Vector3(p.x, p.y, p.z); a.tip = c + ax * hl; a.mate.tip = c - ax * hl; p.bl = maxf(p.bl, k * 0.5); if randf() < dt * 40: spray(c, 2, 1.2)
+					p.t += dt; var k = clampf(p.t / [0.56, 0.62, 0.62, 0.66, 0.66, 0.66][p.fin], 0, 1); var g = pos + -d * (R + 0.85); p.x = lerpf(p.x, g.x, 1.0 - exp(-12 * dt)); p.z = lerpf(p.z, g.z, 1.0 - exp(-12 * dt)); p.y = lerpf(p.y, R * 0.9 + 0.75, 1.0 - exp(-11 * dt)); p.px = 1.0 + 0.34 * k * k; var ax = Vector3(-d.z, 0, d.x); p.d = ax; var hl = 0.82 * p.sc * p.px; var c = Vector3(p.x, p.y, p.z); a.tip = c + ax * hl; a.mate.tip = c - ax * hl; p.bl = maxf(p.bl, k * 0.5); if randf() < dt * 40: spray(c, 2, 1.2)
 					torture(p, k, c, ax, dt)
 					if k >= 1:
 						p.b = Basis(ax.cross(Vector3.UP), ax, Vector3.UP).orthonormalized(); eat(p); p.st = DEAD; deed(FINN[p.fin], c)
@@ -897,9 +897,10 @@ func reach(dt: float):
 						for q in [a, a.mate]: q.p = null; q.m = 0; q.cd = 0.34
 						a.mate = null
 				continue
-			var s = (7.0 + (a.t - 0.085) * 34.0) * dt; if p.n == 0 and l < R + 0.9: p.n = 1; if randf() < (0.8 if lv("hooks") > 0 else 0.5): limb(p, Vector3(p.x, p.y + 1.2, p.z), d)
-			p.x += d.x * minf(s, l); p.z += d.z * minf(s, l); p.y = lerpf(p.y, maxf(0.35, R * 0.95 - 0.6), 1.0 - exp(-8 * dt)); p.a = atan2(-d.x, -d.z); a.tip = Vector3(p.x, p.y + 1.15, p.z)
-			if l < R * 0.78 + 0.25: a.p = null; a.m = 0; a.cd = 0.72 * pow(0.92, lv("arms")) * (0.3 if mad > 0 else 1.0); swallow(p)
+			var fight = a.t < 0.36 and mad <= 0.0 and not fast; var s = ((7.0 + (a.t - 0.085) * 34.0) if not fight else 1.1 + 2.2 * maxf(0.0, sin(a.t * 38.0))) * dt; if fight and randf() < dt * 14: spray(Vector3(p.x, p.y + 1.25 * p.sc, p.z), 3, 1.5) # hauled off their feet, clawing at the hand that has them
+			if p.n == 0 and l < R + 0.9: p.n = 1; if randf() < (0.8 if lv("hooks") > 0 else 0.5): limb(p, Vector3(p.x, p.y + 1.2, p.z), d)
+			p.x += d.x * minf(s, l); p.z += d.z * minf(s, l); p.y = lerpf(p.y, 0.55 + 0.10 * sin(a.t * 41.0) if fight else maxf(0.35, R * 0.95 - 0.6), 1.0 - exp(-(16.0 if fight else 8.0) * dt)); p.a = atan2(-d.x, -d.z); a.tip = Vector3(p.x, p.y + 1.15, p.z)
+			if l < R * 0.78 + 0.25: a.p = null; a.m = 0; a.cd = 0.50 * pow(0.92, lv("arms")) * (0.3 if mad > 0 else 1.0); swallow(p)
 func torture(p: P, k: float, c: Vector3, ax: Vector3, dt: float): # what happens on the way to the end
 	match p.fin:
 		1: p.me = maxf(p.me, k * 1.02); p.bl = 0.7; if p.step < int(k * 4): p.step += 1; sfx.play("rip", -2, 0.8); spray(c + ax * (0.5 - k), 14, 2.0)
