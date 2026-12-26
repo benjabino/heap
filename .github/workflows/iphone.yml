@@ -56,9 +56,22 @@ jobs:
           "$G" --headless --path . -s src/shots.gd -- time 4 > check.log 2>&1 || true
           if grep -q "SCRIPT ERROR" check.log || ! grep -q "sim avg" check.log; then grep -A2 "SCRIPT ERROR" check.log | head -20; echo "The game is broken, not uploading."; exit 1; fi
           rm check.log
+          # one picture on a real Apple graphics chip, because everyone once came out white there and nowhere else. never stops a build
+          perl -e 'alarm 90; exec @ARGV' "$G" --path . --rendering-method mobile --audio-driver Dummy --resolution 390x844 -s tools/ui.gd -- "$PWD/metal.png" 0 > metal.log 2>&1 || true
           "$G" --headless --export-release "iOS" build/Heap.xcodeproj
           test -d build/Heap.xcodeproj
           test -s build/Heap.pck
+
+      - name: Keep the Apple picture
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: apple-picture
+          path: |
+            metal.png
+            metal.log
+          if-no-files-found: ignore
 
       - name: Build the app
         run: |

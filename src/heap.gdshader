@@ -1,4 +1,5 @@
 shader_type spatial;
+float sq(float x) { return x * x; } // pow() of a negative number is not a number on a phone
 global uniform vec4 spot; float stage(vec3 w, float lo) { return 1.0 - spot.w * lo * smoothstep(spot.z * 0.55, spot.z * 1.15, length(w.xz - spot.xy)); } // everything but the one death goes dark
 vec4 lin(vec4 c) { return vec4(pow(c.rgb, vec3(2.2)), c.a); } // colour maps are decoded here so every GPU agrees
 uniform sampler2D flesh : filter_linear_mipmap_anisotropic, repeat_enable; uniform sampler2D fleshn : filter_linear_mipmap, repeat_enable; uniform sampler2D fleshh : filter_linear_mipmap, repeat_enable;
@@ -7,15 +8,15 @@ varying vec3 vd; varying vec3 no; varying float bl; varying vec4 tis;
 float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 float pf(vec2 p) { // somebody pushing to get out: skull, brow, nose, two eye pits and a mouth, all under your skin
-	float ax = abs(p.x); float f = exp(-(p.x * p.x * 2.7 + p.y * p.y * 1.15) * 1.25); f += 0.20 * exp(-pow((p.y - 0.42) * 6.0, 2.0) - p.x * p.x * 3.5) + 0.36 * exp(-p.x * p.x * 95.0) * smoothstep(0.42, -0.10, p.y) * smoothstep(-0.22, -0.10, p.y) + 0.16 * exp(-pow((ax - 0.40) * 6.0, 2.0) - pow((p.y + 0.10) * 6.0, 2.0));
-	f -= 0.46 * exp(-pow((ax - 0.25) * 6.2, 2.0) - pow((p.y - 0.17) * 6.6, 2.0)); f += 0.12 * exp(-pow((length(vec2(p.x * 1.6, p.y + 0.56)) - 0.36) * 10.0, 2.0)) - 0.55 * exp(-pow(p.x * 5.6, 2.0) - pow((p.y + 0.56) * 3.6, 2.0)); return f;
+	float ax = abs(p.x); float f = exp(-(p.x * p.x * 2.7 + p.y * p.y * 1.15) * 1.25); f += 0.20 * exp(-sq((p.y - 0.42) * 6.0) - p.x * p.x * 3.5) + 0.36 * exp(-p.x * p.x * 95.0) * smoothstep(0.42, -0.10, p.y) * smoothstep(-0.22, -0.10, p.y) + 0.16 * exp(-sq((ax - 0.40) * 6.0) - sq((p.y + 0.10) * 6.0));
+	f -= 0.46 * exp(-sq((ax - 0.25) * 6.2) - sq((p.y - 0.17) * 6.6)); f += 0.12 * exp(-sq((length(vec2(p.x * 1.6, p.y + 0.56)) - 0.36) * 10.0)) - 0.55 * exp(-sq(p.x * 5.6) - sq((p.y + 0.56) * 3.6)); return f;
 }
 vec2 pat(vec3 k, vec3 d, out vec3 x, out vec3 y) { y = q * vec3(0.0, 0.8, -0.6); y = normalize(y - d * dot(y, d)); x = cross(y, d); return vec2(dot(k, x), dot(k, y)) / pressa; }
 float fa(vec3 k, int i) { vec3 fc = face[i].xyz; vec3 y = q * vec3(0.0, 0.8, -0.6); y = normalize(y - fc * dot(y, fc)); vec3 x = cross(y, fc); vec2 e = vec2(dot(k, x), dot(k, y)); if (dot(k, fc) < 0.0) { return 9.0; } return length(vec2(e.x / 0.88, e.y > 0.0 ? e.y / 0.82 : e.y / 1.22)) / facea[i]; } // how far from the middle of a face, on a face-shaped ruler
 vec3 surf(vec3 d) {
-	vec3 k = q * d; float f = 1.0 + 0.24 * (n3(k * 2.1 + tm * 0.22) - 0.5) + 0.13 * (n3(k * (4.2 + R) - tm * 0.3) - 0.5) + wob * 0.05 * sin(tm * 19.0 + k.y * 8.0 + k.x * 5.0) + 0.018 * sin(tm * 6.3) + 0.034 * sin(tm * 1.9 + k.x * 1.3) + 0.085 * exp(-pow((d.y - 1.25 + 2.7 * fract(tm * 0.27)) * 4.5, 2.0)) - 0.045 * exp(-pow((d.y - 1.60 + 2.7 * fract(tm * 0.27)) * 4.5, 2.0)) + coat * 0.16 * (n3(k * 7.0) - 0.4) - 0.20 * smoothstep(1.3, 1.95, R) * pow(1.0 - abs(2.0 * n3(k * 2.7 + 11.0) - 1.0), 5.0);
+	vec3 k = q * d; float f = 1.0 + 0.24 * (n3(k * 2.1 + tm * 0.22) - 0.5) + 0.13 * (n3(k * (4.2 + R) - tm * 0.3) - 0.5) + wob * 0.05 * sin(tm * 19.0 + k.y * 8.0 + k.x * 5.0) + 0.018 * sin(tm * 6.3) + 0.034 * sin(tm * 1.9 + k.x * 1.3) + 0.085 * exp(-sq((d.y - 1.25 + 2.7 * fract(tm * 0.27)) * 4.5)) - 0.045 * exp(-sq((d.y - 1.60 + 2.7 * fract(tm * 0.27)) * 4.5)) + coat * 0.16 * (n3(k * 7.0) - 0.4) - 0.20 * smoothstep(1.3, 1.95, R) * pow(1.0 - abs(2.0 * n3(k * 2.7 + 11.0) - 1.0), 5.0);
 	for (int i = 0; i < 14; i++) { float a = dot(k, bump[i].xyz); f += bump[i].w * exp((a - 1.0) * (9.0 + 5.0 * R)); }
-	for (int i = 0; i < 6; i++) { if (face[i].w > 0.0) { float a = fa(k, i); f += face[i].w * facea[i] * (0.31 * (0.55 + 0.9 * n3(k * 4.0 + 5.0)) * exp(-pow((a - 1.10) * (a < 1.10 ? 4.6 : 2.4), 2.0)) - 0.12 * smoothstep(0.95, 0.55, a)); } } // it swells up over the edge of every face
+	for (int i = 0; i < 6; i++) { if (face[i].w > 0.0) { float a = fa(k, i); f += face[i].w * facea[i] * (0.31 * (0.55 + 0.9 * n3(k * 4.0 + 5.0)) * exp(-sq((a - 1.10) * (a < 1.10 ? 4.6 : 2.4))) - 0.12 * smoothstep(0.95, 0.55, a)); } } // it swells up over the edge of every face
 	vec3 p = d * R * f; float l = length(vel); if (l > 0.01) { float s = dot(d, vel / l); p += vel * R * 0.05 * s * abs(s); p.y *= 1.0 - min(0.12, l * 0.012); }
 	p.y *= 0.95; float fl = -R * 0.80; if (p.y < fl) { p.xz *= 1.0 + (fl - p.y) * 0.45 / R; p.y = fl + 0.01; } return p;
 }

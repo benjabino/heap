@@ -43,3 +43,5 @@ From here the rules are tougher and scores do not compare with anything above: h
 | 0.7.3 draft twenty-three, never shipped (blind, average of two: 62.48 and 55.21) | 58.85% | 65.85 | 71.65 | 63.55 | 69.00 | 72.00 | 50.75 | 58.85 | 52.60 | 61.40 | Show the burst itself |
 | 0.7.3 (blind, average of two: 59.91 and 56.83) | 58.37% | 63.80 | 71.45 | 68.50 | 66.20 | 63.55 | 48.05 | 54.35 | 60.95 | 66.79 | Show the moment of breaking in both kills, then rebuild huge |
 | 0.7.4 draft one, never shipped (blind, average of two: 62.64 and 64.37; from here strip photos are taken at the stages of the kill instead of at fixed times, which accounts for part of the rise) | 63.51% | 69.95 | 70.50 | 76.30 | 64.80 | 70.95 | 56.60 | 57.10 | 68.55 | 66.07 | Show the crushed body giving way, light the monster in huge |
+
+0.7.4 shipped without a new rating: 0.7.3 drew everyone plain white on a real iPhone, and the owner asked for the fix at once. The draft one row above is the last rating, taken before runners were lit and the crush was reworked.
